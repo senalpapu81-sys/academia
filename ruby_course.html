@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Ruby - Code Lingua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+     :root {
+         --background: #1a1b26;
+         --foreground: #a9b1d6;
+         --card-background: #24283b;
+         --border: #414868;
+         --accent: #7aa2f7;
+         --accent-dark: #5a7edb;
+         --green: #9ece6a;
+         --yellow: #e0af68;
+         --red: #f7768e;
+         --font-sans: 'Inter', sans-serif;
+         --font-mono: 'JetBrains Mono', monospace;
+     }
+
+     body {
+         color: var(--foreground);
+         font-family: var(--font-sans);
+         margin: 0;
+         padding: 0;
+         position: relative;
+         overflow-x: hidden;
+     }
+
+     .background-container {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         z-index: -1;
+         transition: opacity 0.5s ease;
+     }
+
+     .background-day, .background-night {
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-size: cover;
+         background-position: center;
+         opacity: 0;
+         transition: opacity 1s ease;
+     }
+
+     .background-day {
+         background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+     }
+
+     .background-night {
+         background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+     }
+
+     .dark .background-night {
+         opacity: 1;
+     }
+
+     .background-day {
+         opacity: 1;
+     }
+
+     .content-box {
+         background-color: rgba(36, 40, 59, 0.85);
+         border: 1px solid var(--border);
+         border-radius: 15px;
+         padding: 2rem;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+         backdrop-filter: blur(10px);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: calc(100vh - 4rem);
+         margin: 2rem;
+     }
+
+     /* Index Page Styles */
+     .main-container {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         min-height: calc(100vh - 4rem);
+         text-align: center;
+     }
+
+     .main-title {
+         font-size: 5rem;
+         font-weight: bold;
+         color: var(--accent);
+         text-shadow: 0 0 15px var(--accent);
+         margin-bottom: 1rem;
+     }
+
+     .main-subtitle {
+         font-size: 1.5rem;
+         margin-bottom: 3rem;
+         max-width: 600px;
+     }
+
+     .course-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+         gap: 2.5rem;
+         width: 100%;
+         max-width: 1400px;
+         padding: 2rem 0;
+         justify-items: center;
+     }
+
+     .course-card-link {
+         text-decoration: none;
+     }
+
+     .course-card {
+         background: linear-gradient(135deg, var(--card-background) 0%, rgba(65, 72, 104, 0.5) 100%);
+         border: 1px solid var(--border);
+         border-radius: 20px;
+         padding: 2.5rem;
+         transition: all 0.4s ease;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         gap: 1.5rem;
+         position: relative;
+         overflow: hidden;
+     }
+
+     .course-card::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(158, 206, 106, 0.1) 100%);
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         border-radius: 20px;
+     }
+
+     .course-card:hover {
+         transform: translateY(-15px) scale(1.05);
+         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(122, 162, 247, 0.3);
+         border-color: var(--accent);
+     }
+
+     .course-card:hover::before {
+         opacity: 1;
+     }
+
+     .course-icon {
+         font-size: 4rem;
+         color: var(--accent);
+         transition: transform 0.3s ease, color 0.3s ease;
+         z-index: 1;
+     }
+
+     .course-card:hover .course-icon {
+         transform: scale(1.1);
+         color: var(--yellow);
+     }
+
+     .course-title {
+         font-size: 1.5rem;
+         font-weight: 600;
+         color: var(--foreground);
+         z-index: 1;
+         transition: color 0.3s ease;
+     }
+
+     .course-card:hover .course-title {
+         color: var(--yellow);
+     }
+
+     .course-description {
+         color: var(--foreground);
+         opacity: 0.7;
+         z-index: 1;
+         transition: opacity 0.3s ease;
+     }
+
+     .course-card:hover .course-description {
+         opacity: 1;
+     }
+
+     /* Course Page Styles */
+     .panel {
+         display: none;
+         animation: fadeIn 0.5s ease;
+         width: 100%;
+     }
+
+     .panel.active {
+         display: flex;
+     }
+
+     @keyframes fadeIn {
+         from {
+             opacity: 0;
+             transform: scale(0.98);
+         }
+         to {
+             opacity: 1;
+             transform: scale(1);
+         }
+     }
+
+     .code-block {
+         background-color: #1e1e2e;
+         border: 1px solid var(--border);
+         color: #c0caf5;
+         font-family: var(--font-mono);
+         border-radius: 8px;
+         margin-top: 1rem;
+     }
+
+     .code-block-header {
+         background-color: var(--border);
+         padding: 0.5rem 1rem;
+         display: flex;
+         align-items: center;
+         gap: 0.5rem;
+     }
+
+     .code-block-header span {
+         width: 12px;
+         height: 12px;
+         border-radius: 50%;
+     }
+
+     .code-block-header .bg-red-500 { background-color: var(--red); }
+     .code-block-header .bg-yellow-500 { background-color: var(--yellow); }
+     .code-block-header .bg-green-500 { background-color: var(--green); }
+
+     pre {
+         margin: 0;
+         padding: 1rem;
+         white-space: pre-wrap;
+         word-wrap: break-word;
+     }
+
+     .code-block .language-html .tag,
+     .code-block .language-css .at-rule,
+     .code-block .language-javascript .keyword {
+         color: var(--accent);
+     }
+
+     .code-block .language-html .string,
+     .code-block .language-css .string,
+     .code-block .language-javascript .string {
+         color: var(--green);
+     }
+
+     .code-block .language-css .property,
+     .code-block .language-javascript .property {
+         color: var(--yellow);
+     }
+
+     .code-block .language-html .comment,
+     .code-block .language-css .comment,
+     .code-block .language-javascript .comment {
+         color: #5c6370;
+     }
+
+     .btn-primary {
+         background-color: var(--accent);
+         color: white;
+         padding: 0.75rem 1.5rem;
+         border-radius: 8px;
+         font-weight: 600;
+         border: none;
+         cursor: pointer;
+         transition: background-color 0.2s;
+     }
+
+     .btn-primary:hover {
+         background-color: var(--accent-dark);
+     }
+
+     .btn-primary:disabled {
+         opacity: 0.5;
+         cursor: not-allowed;
+     }
+
+     .quiz-option {
+         border: 2px solid var(--border);
+         background-color: transparent;
+         color: var(--foreground);
+         padding: 1rem;
+         border-radius: 8px;
+         cursor: pointer;
+         transition: all 0.2s;
+         text-align: left;
+         width: 100%;
+         user-select: none;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         -ms-user-select: none;
+     }
+
+     .quiz-option:hover:not(.disabled) {
+         border-color: var(--accent);
+         background-color: rgba(122, 162, 247, 0.1);
+     }
+
+     .quiz-option.correct {
+         border-color: var(--green);
+         background-color: rgba(158, 206, 106, 0.1);
+         color: var(--green);
+     }
+
+     .quiz-option.incorrect {
+         border-color: var(--red);
+         background-color: rgba(247, 118, 142, 0.1);
+         color: var(--red);
+     }
+
+     .quiz-option.disabled {
+         pointer-events: none;
+         opacity: 0.7;
+     }
+
+     .level-node {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         cursor: pointer;
+     }
+
+     .level-icon-wrapper {
+         width: 64px;
+         height: 64px;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         border: 3px solid;
+         transition: all 0.3s ease;
+     }
+
+     .level-number {
+         margin-top: 8px;
+         font-weight: 600;
+         font-size: 0.9rem;
+     }
+
+     .level-node.locked .level-icon-wrapper {
+         border-color: var(--border);
+         color: var(--border);
+         background-color: transparent;
+     }
+
+     .level-node.unlocked .level-icon-wrapper {
+         border-color: var(--accent);
+         color: var(--accent);
+     }
+
+     .level-node.unlocked:hover .level-icon-wrapper {
+         background-color: var(--accent);
+         color: var(--card-background);
+         transform: scale(1.1);
+     }
+
+     .level-node.completed .level-icon-wrapper {
+         border-color: var(--green);
+         background-color: var(--green);
+         color: var(--card-background);
+     }
+
+     #level-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+         gap: 32px 16px;
+         width: 100%;
+         max-width: 60rem;
+         margin: 0 auto;
+     }
+
+     .progress-bar-bg {
+         background-color: var(--border);
+         border-radius: 9999px;
+         height: 0.625rem;
+     }
+
+     .progress-bar-fill {
+         background-color: var(--accent);
+         height: 0.625rem;
+         border-radius: 9999px;
+     }
+
+     .hidden {
+         display: none;
+     }
+
+     /* Estilos para el contenido de la lección */
+     .lesson-content h3 {
+         color: var(--accent);
+         margin-top: 1.5rem;
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content ul, .lesson-content ol {
+         margin-left: 1.5rem;
+         margin-bottom: 1rem;
+     }
+
+     .lesson-content li {
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content code {
+         background-color: rgba(122, 162, 247, 0.1);
+         color: var(--accent);
+         padding: 0.2rem 0.4rem;
+         border-radius: 4px;
+         font-family: var(--font-mono);
+         font-size: 0.9em;
+     }
+
+     .lesson-content strong {
+         color: var(--yellow);
+     }
+
+     .lesson-content p {
+         margin-bottom: 1rem;
+         line-height: 1.6;
+     }
+
+     /* Chat Styles */
+     #chat-toggle-btn {
+         background-color: var(--yellow) !important;
+         color: var(--card-background) !important;
+         border: none !important;
+         box-shadow: 0 4px 12px rgba(224, 175, 104, 0.3) !important;
+     }
+
+     #chat-toggle-btn:hover {
+         background-color: var(--accent) !important;
+         transform: scale(1.1) !important;
+         box-shadow: 0 6px 16px rgba(224, 175, 104, 0.4) !important;
+     }
+
+     #chat-modal {
+         background-color: var(--card-background) !important;
+         border: 1px solid var(--border) !important;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+     }
+
+     #chat-messages {
+         scrollbar-width: thin;
+         scrollbar-color: var(--border) transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar {
+         width: 6px;
+     }
+
+     #chat-messages::-webkit-scrollbar-track {
+         background: transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb {
+         background-color: var(--border);
+         border-radius: 3px;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb:hover {
+         background-color: var(--accent);
+     }
+
+     #chat-input {
+         background-color: var(--background) !important;
+         border: 1px solid var(--border) !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-input:focus {
+         outline: none !important;
+         border-color: var(--accent) !important;
+         box-shadow: 0 0 0 2px rgba(122, 162, 247, 0.2) !important;
+     }
+
+     #chat-send-btn {
+         background-color: var(--accent) !important;
+         border: none !important;
+     }
+
+     #chat-send-btn:hover:not(:disabled) {
+         background-color: var(--accent-dark) !important;
+     }
+
+     #chat-loading {
+         color: var(--yellow) !important;
+     }
+
+     .chat-message-bubble {
+         max-width: 85% !important;
+         padding: 0.75rem !important;
+         border-radius: 12px !important;
+         font-size: 0.875rem !important;
+         line-height: 1.4 !important;
+         word-wrap: break-word !important;
+     }
+
+     .user-message {
+         background-color: var(--accent) !important;
+         color: white !important;
+         margin-left: auto !important;
+     }
+
+     .ai-message {
+         background-color: var(--border) !important;
+         color: var(--foreground) !important;
+         margin-right: auto !important;
+     }
+
+     /* Responsive Chat */
+     @media (max-width: 640px) {
+         #chat-modal {
+             width: 95% !important;
+             height: 400px !important;
+             bottom: 80px !important;
+             right: 2.5% !important;
+             left: 2.5% !important;
+         }
+
+         .chat-message-bubble {
+             max-width: 90% !important;
+             font-size: 0.8rem !important;
+         }
+     }
+
+     @media (min-width: 641px) {
+         #chat-modal {
+             width: 320px !important;
+             height: 450px !important;
+             bottom: 80px !important;
+             right: 24px !important;
+         }
+     }
+
+     /* Asegurar que el modal se oculte correctamente */
+     #chat-modal.hidden {
+         display: none !important;
+     }
+
+     /* Mejorar la funcionalidad del botón de cierre */
+     #chat-close-btn {
+         cursor: pointer !important;
+         padding: 8px !important;
+         border-radius: 6px !important;
+         transition: all 0.2s ease !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-close-btn:hover {
+         background-color: rgba(255, 255, 255, 0.1) !important;
+         transform: scale(1.1) !important;
+     }
+
+     /* Header del chat mejorado */
+     #chat-modal header {
+         background-color: rgba(26, 27, 38, 0.9) !important;
+         backdrop-filter: blur(10px) !important;
+     }
+
+    /* Prism.js Tokyo Night inspired theme */
+    /* Base from Prism default, colors adapted to Tokyo Night */
+    code[class*="language-"], pre[class*="language-"] {
+        color: #c0caf5;
+        background: #1a1b26;
+        text-shadow: none;
+        font-family: "JetBrains Mono", Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        direction: ltr;
+        text-align: left;
+        white-space: pre;
+        word-spacing: normal;
+        word-break: normal;
+        tab-size: 2;
+        hyphens: none;
+    }
+
+    pre[class*="language-"] {
+        padding: 1rem;
+        margin: 0;
+        overflow: auto;
+        border-radius: 10px;
+        border: 1px solid #414868;
+        background: #1e1e2e;
+    }
+
+    :not(pre) > code[class*="language-"] {
+        padding: .15rem .35rem;
+        border-radius: .35rem;
+        background: rgba(122,162,247,.12);
+        color: #7aa2f7;
+        border: 1px solid #414868;
+    }
+
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+        color: #565f89;
+    }
+
+    .token.punctuation { color: #c0caf5; }
+
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted {
+        color: #ff9e64;
+    }
+
+    .token.selector,
+    .token.attr-name,
+    .token.string,
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+        color: #9ece6a;
+    }
+
+    .token.operator,
+    .token.entity,
+    .token.url,
+    .language-css .token.string,
+    .style .token.string {
+        color: #c0caf5;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword { color: #bb9af7; }
+
+    .token.function,
+    .token.class-name { color: #7aa2f7; }
+
+    .token.regex,
+    .token.important,
+    .token.variable { color: #e0af68; }
+
+    .token.bold { font-weight: bold; }
+    .token.italic { font-style: italic; }
+
+    .token.entity { cursor: help; }
+
+    /***** Line numbers plugin *****/
+    pre.line-numbers {
+        position: relative;
+        padding-left: 3.2em;
+        counter-reset: linenumber;
+    }
+    pre.line-numbers > code { position: relative; }
+
+    .line-numbers .line-numbers-rows {
+        position: absolute;
+        pointer-events: none;
+        top: 0; left: 0;
+        width: 3em;
+        border-right: 1px solid #2b3050;
+        background: #1a1b26;
+        user-select: none;
+    }
+
+    .line-numbers-rows > span {
+        display: block;
+        counter-increment: linenumber;
+    }
+
+    .line-numbers-rows > span:before {
+        content: counter(linenumber);
+        display: block;
+        padding: 0 .8em 0 .6em;
+        color: #565f89;
+        text-align: right;
+    }
+
+    /***** Toolbar plugin *****/
+    .prism-toolbar {
+        position: absolute;
+        top: .4rem;
+        right: .4rem;
+    }
+    .prism-toolbar button, .prism-toolbar span {
+        background: #24283b;
+        color: #a9b1d6;
+        border: 1px solid #414868;
+        border-radius: 6px;
+        padding: .25rem .5rem;
+        font-size: .75rem;
+    }
+    .prism-toolbar button:hover { background: #2b3050; }
+    </style>
+</head>
+<body>
+            <div class="background-container">
+        <div class="background-day"></div>
+        <div class="background-night"></div>
+    </div>
+
+
+    <div class="content-box">
+        <div id="level-selection-panel" class="panel active flex-col items-center justify-center p-8">
+            <a href="index.html" class="absolute top-6 left-6 flex items-center gap-2 text-sm hover:underline" style="color: var(--accent-color);"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver al Menú</a>
+            <button id="theme-toggle" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-700 transition-colors">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--accent-color);">Curso de Ruby</h1>
+            <p class="mb-12">Descubre la elegancia y productividad del mejor amigo de un programador.</p>
+            <div id="level-grid"></div>
+        </div>
+        <div id="lesson-panel" class="panel flex-col p-4 md:p-8">
+            <div class="flex-grow w-full max-w-4xl mx-auto flex flex-col">
+                <header class="flex items-center justify-between mb-4">
+                    <h2 id="lesson-title" class="text-2xl md:text-3xl font-bold"></h2>
+                    <button id="close-lesson-btn" class="p-2 rounded-full hover:bg-gray-700">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </header>
+                <div class="w-full progress-bar-bg rounded-full h-2.5 mb-6">
+                    <div id="lesson-progress" class="progress-bar-fill h-2.5 rounded-full" style="width: 10%;"></div>
+                </div>
+                <div id="lesson-content" class="flex-grow prose prose-invert max-w-none prose-p:text-lg prose-headings:text-white prose-strong:text-white overflow-y-auto"></div>
+                <script>
+                  // Re-highlight when lesson content changes
+                  const observer = new MutationObserver(() => {
+                    requestAnimationFrame(() => Prism.highlightAll());
+                  });
+                  observer.observe(document, { subtree: true, childList: true });
+                </script>
+                <footer class="flex justify-between items-center mt-6">
+                    <button id="prev-btn" class="btn-primary" disabled>Anterior</button>
+                    <span id="lesson-step" class="font-mono">1 / 10</span>
+                    <button id="next-btn" class="btn-primary">Siguiente</button>
+                </footer>
+            </div>
+        </div>
+        <div id="quiz-panel" class="panel flex-col items-center justify-center p-4">
+            <div class="w-full max-w-2xl">
+                <header class="flex justify-between items-center mb-6">
+                    <h2 id="quiz-level-title" class="text-2xl font-bold">Quiz - Nivel 1</h2>
+                    <span id="quiz-progress" class="font-mono text-lg">1/10</span>
+                </header>
+                <p id="quiz-question" class="text-xl md:text-2xl text-center mb-8"></p>
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+        <div id="results-panel" class="panel flex-col items-center justify-center text-center p-4">
+            <i id="results-icon" class="w-24 h-24 mb-6"></i>
+            <h2 id="results-title" class="text-4xl font-bold mb-4"></h2>
+            <p id="results-score" class="text-2xl mb-2"></p>
+            <p id="results-message" class="mb-8"></p>
+            <div class="flex gap-4">
+                <button id="retry-lesson-btn" class="btn-primary">Repetir Lección</button>
+                <button id="next-level-btn" class="btn-primary hidden">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button id="chat-toggle-btn" class="fixed bottom-6 right-6 p-4 rounded-full shadow-xl z-50 transition-all duration-300 transform hover:scale-110" style="background-color: var(--yellow); color: var(--card-background);">
+        <i data-lucide="message-square" class="w-7 h-7"></i>
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed bottom-20 right-6 w-80 h-[450px] rounded-xl shadow-2xl z-50 flex flex-col hidden" style="background-color: var(--card-background); border: 1px solid var(--border);">
+        <!-- Chat Header -->
+        <header class="p-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+            <div class="flex items-center">
+                <i data-lucide="sparkles" class="w-5 h-5 mr-2" style="color: var(--yellow);"></i>
+                <h3 class="font-semibold text-lg" style="color: var(--accent);">Asistente de Código</h3>
+            </div>
+            <button id="chat-close-btn" class="p-1 rounded-full hover:bg-gray-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-messages" class="flex-grow p-3 overflow-y-auto space-y-3">
+            <!-- Mensaje de Bienvenida de la IA -->
+            <div class="flex justify-start">
+                <div class="ai-message chat-message-bubble">
+                    Hola. Soy tu Asistente de Código. Pregunta sobre el contenido, la estructura o las funciones de Ruby que hemos visto en el curso.
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="p-3 border-t" style="border-color: var(--border);">
+            <div class="flex gap-2">
+                <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." class="flex-grow p-2 rounded-lg text-sm focus:ring-0" style="background-color: var(--background); border: 1px solid var(--border); color: var(--foreground);" onkeydown="if(event.key === 'Enter') document.getElementById('chat-send-btn').click()">
+                <button id="chat-send-btn" class="p-2 rounded-lg transition-colors disabled:opacity-50" style="background-color: var(--accent); color: white;">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="chat-loading" class="text-xs text-center mt-1 hidden" style="color: var(--yellow);">Analizando la estructura...</p>
+        </div>
+    </div>
+
+    <script>
+    // --- DATOS DEL CURSO ---
+    const courseData = [
+        { // Nivel 1
+            title: "La Gema de la Programación",
+            lesson: [
+                { title: "¿Qué es Ruby?", content: `<p>Ruby es un lenguaje de programación dinámico y de código abierto enfocado en la simplicidad y la productividad. Su elegante sintaxis es natural de leer y fácil de escribir.</p>`},
+                { title: "Hola, Mundo en Ruby", content: `<p>Para imprimir algo en la pantalla (la consola), usamos el comando <code>puts</code> (put string).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">puts "¡Hola, Mundo!"</code></pre></div>`},
+                { title: "Comentarios", content: `<p>En Ruby, los comentarios de una sola línea comienzan con el símbolo de almohadilla <code>#</code>. Todo lo que sigue en esa línea es ignorado.</p>`},
+                { title: "Variables", content: `<p>En Ruby, no necesitas una palabra clave como 'let' o 'const'. Simplemente le das un nombre a tu variable y le asignas un valor. Los nombres de variable deben empezar con una letra minúscula.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">mi_variable = "Este es un texto"\nputs mi_variable</code></pre></div>`},
+                { title: "Strings (Cadenas)", content: `<p>El texto, como en otros lenguajes, se llama String. Puede ir entre comillas dobles <code>""</code> o simples <code>''</code>. Las comillas dobles permiten la "interpolación", que veremos más adelante.</p>`},
+                { title: "Numbers (Números)", content: `<p>Ruby maneja números enteros (Integers) y decimales (Floats) de forma automática.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">edad = 30 # Integer\nprecio = 19.99 # Float</code></pre></div>`},
+                { title: "Aritmética Simple", content: `<p>Puedes hacer operaciones matemáticas como suma (+), resta (-), multiplicación (*) y división (/).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">resultado = 5 * (10 - 8)\nputs resultado # Imprime 10</code></pre></div>`},
+                { title: "nil: La Ausencia de Valor", content: `<p>En Ruby, cuando algo no tiene valor, no es 'null' o 'undefined', es <code>nil</code>. Representa la nada. Es un objeto en sí mismo.</p>`},
+                { title: "Todo es un Objeto", content: `<p>Una de las filosofías centrales de Ruby es que <strong>todo es un objeto</strong>. Esto significa que incluso un número o un simple texto tienen "poderes" (métodos) incorporados. Por ejemplo, puedes preguntarle a un texto su longitud.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">puts "hola".length # Imprime 4</code></pre></div>`},
+                { title: "¡Listo para el Quiz!", content: "<p>Has escrito tu primera línea en Ruby y entiendes su filosofía y sus tipos de datos básicos. ¡A demostrarlo!</p>"}
+            ],
+            quiz: [
+                { question: "¿Qué comando se usa para imprimir en Ruby?", options: ["print", "log", "puts"], answer: "puts" },
+                { question: "¿Cómo se inicia un comentario en Ruby?", options: ["//", "#", "/*"], answer: "#" },
+                { question: "En Ruby, la ausencia de valor se representa con...", options: ["null", "undefined", "nil"], answer: "nil" },
+                { question: "¿Necesitas 'let' o 'const' para crear una variable?", options: ["Sí, siempre", "Solo para constantes", "No"], answer: "No" },
+                { question: "La idea de que todo en Ruby tiene métodos (como .length) se debe a que...", options: ["Todo es una variable", "Todo es un objeto", "Todo es dinámico"], answer: "Todo es un objeto" },
+                { question: "¿Cuál de estos es un 'Float'?", options: ["100", "19.99", "'99'"], answer: "19.99" },
+                { question: "¿Cuál es el resultado de '10 / 5'?", options: ["2", "2.0", "5"], answer: "2" },
+                { question: "Un nombre de variable válido en Ruby es...", options: ["MiVariable", "mi_variable", "2variable"], answer: "mi_variable" },
+                { question: "El comando 'puts \"abc\".length' imprimirá...", options: ["abc", "3", "length"], answer: "3" },
+                { question: "La principal filosofía de Ruby es la...", options: ["Complejidad y potencia", "Simplicidad y productividad", "Seguridad y rendimiento"], answer: "Simplicidad y productividad" }
+            ]
+        },
+        { // Nivel 2
+            title: "Arrays y Hashes",
+            lesson: [
+                { title: "Arrays en Ruby", content: `<p>Los arrays son colecciones ordenadas que pueden contener cualquier tipo de objeto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">frutas = ["manzana", "banana", "naranja"]
+puts frutas[0] # manzana</code></pre></div>` },
+                { title: "Métodos de Arrays", content: `<p>push, pop, unshift, shift para manipular arrays.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">frutas.push("uva") # añade al final
+frutas.pop # elimina del final</code></pre></div>` },
+                { title: "Hashes en Ruby", content: `<p>Los hashes almacenan datos en pares clave-valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">persona = {nombre: "Ana", edad: 25}
+puts persona[:nombre] # Ana</code></pre></div>` },
+                { title: "Símbolos", content: `<p>Los símbolos (:nombre) son como strings inmutables, más eficientes para claves.</p>` },
+                { title: "Iteración con each", content: `<p>El método each permite iterar sobre arrays y hashes.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">frutas.each do |fruta|
+  puts "Me gusta la #{fruta}"
+end</code></pre></div>` },
+                { title: "Métodos de Búsqueda", content: `<p>select, find, include? para buscar elementos.</p>` },
+                { title: "Transformación con map", content: `<p>map transforma cada elemento y retorna un nuevo array.</p>` },
+                { title: "Reducción con reduce", content: `<p>reduce combina elementos en un solo valor.</p>` },
+                { title: "Métodos de Hash", content: `<p>each_key, each_value para iterar sobre claves o valores.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Arrays y hashes organizan datos en Ruby. ¡Muestra que sabes usarlos!</p>"}
+            ],
+            quiz: [
+                { question: "¿Cómo se crean arrays en Ruby?", options: ["{}", "[]", "()", "<>"], answer: "[]" },
+                { question: "¿Desde qué índice empiezan los arrays?", options: ["1", "0", "-1", "Ninguno"], answer: "0" },
+                { question: "¿Qué hace push()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Añade al final" },
+                { question: "¿Qué hace pop()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Elimina del final" },
+                { question: "¿Qué hace unshift()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Añade al principio" },
+                { question: "¿Qué hace shift()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Elimina del principio" },
+                { question: "¿Cómo se crean hashes?", options: ["[]", "{}", "()", "<>"], answer: "{}" },
+                { question: "¿Qué son los símbolos?", options: ["Strings mutables", "Strings inmutables", "Números", "Booleans"], answer: "Strings inmutables" },
+                { question: "¿Qué método itera sobre arrays?", options: ["each", "for", "while", "loop"], answer: "each" },
+                { question: "¿Qué método filtra arrays?", options: ["map", "select", "reduce", "each"], answer: "select" },
+                { question: "¿Qué método transforma arrays?", options: ["select", "map", "reduce", "each"], answer: "map" },
+                { question: "¿Qué método combina elementos?", options: ["map", "select", "reduce", "each"], answer: "reduce" },
+                { question: "¿Qué método verifica existencia?", options: ["find", "include?", "select", "each"], answer: "include?" }
+            ]
+        },
+        { // Nivel 3
+            title: "Clases y Objetos",
+            lesson: [
+                { title: "Definición de Clases", content: `<p>Las clases son plantillas para crear objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">class Persona
+  def initialize(nombre, edad)
+    @nombre = nombre
+    @edad = edad
+  end
+end</code></pre></div>` },
+                { title: "Variables de Instancia", content: `<p>Comienzan con @ y son accesibles en todos los métodos.</p>` },
+                { title: "Métodos de Instancia", content: `<p>Operan sobre instancias específicas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">def saludar
+  puts "Hola, soy #{@nombre}"
+end</code></pre></div>` },
+                { title: "Métodos de Clase", content: `<p>Se llaman sobre la clase misma.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">def self.contador
+  @@contador ||= 0
+  @@contador += 1
+end</code></pre></div>` },
+                { title: "Variables de Clase", content: `<p>Comienzan con @@ y son compartidas por todas las instancias.</p>` },
+                { title: "Herencia", content: `<p>Las clases pueden heredar de otras usando <.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">class Estudiante < Persona
+  def estudiar
+    puts "#{@nombre} está estudiando"
+  end
+end</code></pre></div>` },
+                { title: "Módulos como Mixins", content: `<p>Los módulos se incluyen en clases con include.</p>` },
+                { title: "Métodos de Acceso", content: `<p>attr_reader, attr_writer, attr_accessor para propiedades.</p>` },
+                { title: "Métodos Privados", content: `<p>Métodos que solo pueden ser llamados desde dentro de la clase.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las clases y objetos modelan el mundo real en Ruby. ¡Muestra que sabes POO!</p>"}
+            ],
+            quiz: [
+                { question: "¿Cómo se definen clases?", options: ["class Nombre", "def class", "new class", "create class"], answer: "class Nombre" },
+                { question: "¿Qué método inicializa objetos?", options: ["init", "initialize", "new", "create"], answer: "initialize" },
+                { question: "¿Qué símbolo precede variables de instancia?", options: ["$", "@", "%", "&"], answer: "@" },
+                { question: "¿Qué símbolo precede variables de clase?", options: ["$", "@@", "%", "&"], answer: "@@" },
+                { question: "¿Qué palabra clave define métodos de clase?", options: ["self.", "class.", "@@", "static."], answer: "self." },
+                { question: "¿Qué operador indica herencia?", options: ["extends", "<", "inherits", "parent"], answer: "<" },
+                { question: "¿Qué incluye funcionalidad en clases?", options: ["import", "include", "extend", "require"], answer: "include" },
+                { question: "¿Qué crea getters y setters?", options: ["attr_accessor", "property", "getter_setter", "access"], answer: "attr_accessor" },
+                { question: "¿Qué hace private?", options: ["Oculta métodos", "Oculta clases", "Oculta variables", "Oculta archivos"], answer: "Oculta métodos" },
+                { question: "¿Cuál es el pilar de la POO en Ruby?", options: ["Funcional", "Orientado a objetos", "Procedural", "Lógico"], answer: "Orientado a objetos" }
+            ]
+        },
+        { // Nivel 4
+            title: "Bloques, Procs y Lambdas",
+            lesson: [
+                { title: "Bloques de Código", content: `<p>Fragmentos de código que se pasan a métodos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">5.times do |i|
+  puts "Número: #{i}"
+end</code></pre></div>` },
+                { title: "Procs", content: `<p>Objetos que contienen bloques de código.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">mi_proc = Proc.new { |x| puts x * 2 }
+mi_proc.call(5) # 10</code></pre></div>` },
+                { title: "Lambdas", content: `<p>Similar a procs pero con comportamiento más estricto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">mi_lambda = lambda { |x| puts x * 2 }
+mi_lambda.call(5) # 10</code></pre></div>` },
+                { title: "Closures", content: `<p>Bloques que capturan variables del scope donde se definen.</p>` },
+                { title: "Métodos que Aceptan Bloques", content: `<p>Métodos como each, map, select usan bloques.</p>` },
+                { title: "Yield", content: `<p>Llama al bloque pasado a un método.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">def repetir
+  yield "Hola"
+  yield "Mundo"
+end
+repetir { |palabra| puts palabra }</code></pre></div>` },
+                { title: "Bloques con Parámetros", content: `<p>Bloques que reciben argumentos.</p>` },
+                { title: "Return en Bloques", content: `<p>Comportamiento diferente en procs vs lambdas.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Bloques, procs y lambdas hacen Ruby muy flexible. ¡Muestra que sabes usarlos!</p>"}
+            ],
+            quiz: [
+                { question: "¿Qué son los bloques?", options: ["Errores de sintaxis", "Fragmentos de código", "Variables", "Objetos"], answer: "Fragmentos de código" },
+                { question: "¿Qué crean Proc.new?", options: ["Objetos proc", "Objetos lambda", "Bloques", "Métodos"], answer: "Objetos proc" },
+                { question: "¿Qué crean lambda?", options: ["Objetos proc", "Objetos lambda", "Bloques", "Métodos"], answer: "Objetos lambda" },
+                { question: "¿Qué palabra clave llama bloques en métodos?", options: ["call", "yield", "execute", "run"], answer: "yield" },
+                { question: "¿Qué capturan los closures?", options: ["Solo variables globales", "Variables del scope", "Solo parámetros", "Solo métodos"], answer: "Variables del scope" },
+                { question: "¿Qué método itera con bloques?", options: ["for", "each", "while", "loop"], answer: "each" },
+                { question: "¿Qué método transforma con bloques?", options: ["each", "map", "select", "reduce"], answer: "map" },
+                { question: "¿Qué método filtra con bloques?", options: ["each", "map", "select", "reduce"], answer: "select" },
+                { question: "¿Qué método reduce con bloques?", options: ["each", "map", "select", "reduce"], answer: "reduce" },
+                { question: "¿Cuál es más estricto: proc o lambda?", options: ["proc", "lambda", "Iguales", "Depende"], answer: "lambda" }
+            ]
+        },
+        { // Nivel 5
+            title: "Control de Flujo",
+            lesson: [
+                { title: "Condicionales If", content: `<p>Ejecuta código si una condición es verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">if edad >= 18
+  puts "Mayor de edad"
+end</code></pre></div>` },
+                { title: "Else y Elsif", content: `<p>Alternativas cuando la condición es falsa.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">if nota >= 90
+  puts "Excelente"
+elsif nota >= 70
+  puts "Bueno"
+else
+  puts "Necesita mejorar"
+end</code></pre></div>` },
+                { title: "Operadores Lógicos", content: `<p>&& (AND), || (OR), ! (NOT), and, or, not.</p>` },
+                { title: "Unless", content: `<p>Equivalente a if not.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">unless edad < 18
+  puts "Mayor de edad"
+end</code></pre></div>` },
+                { title: "Operador Ternario", content: `<p>Sintaxis corta para condiciones simples.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">mensaje = edad >= 18 ? "Mayor" : "Menor"</code></pre></div>` },
+                { title: "Case Statement", content: `<p>Alternativa a múltiples if-elsif.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">case dia
+when "lunes"
+  puts "Inicio de semana"
+when "viernes"
+  puts "Fin de semana"
+else
+  puts "Día normal"
+end</code></pre></div>` },
+                { title: "Truthy y Falsy", content: `<p>Valores que se consideran verdaderos o falsos.</p>` },
+                { title: "While Loop", content: `<p>Ejecuta mientras una condición sea verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-ruby">contador = 0
+while contador < 5
+  puts contador
+  contador += 1
+end</code></pre></div>` },
+                { title: "Until Loop", content: `<p>Ejecuta hasta que una condición sea verdadera.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>El control de flujo toma decisiones y repite acciones. ¡Muestra que sabes controlarlo!</p>"}
+            ],
+            quiz: [
+                { question: "¿Qué estructura ejecuta si condición es verdadera?", options: ["if", "unless", "case", "while"], answer: "if" },
+                { question: "¿Qué estructura ejecuta si condición es falsa?", options: ["if", "unless", "case", "while"], answer: "unless" },
+                { question: "¿Qué operador lógico significa 'Y'?", options: ["||", "&&", "!", "and"], answer: "&&" },
+                { question: "¿Qué operador lógico significa 'O'?", options: ["||", "&&", "!", "or"], answer: "||" },
+                { question: "¿Qué estructura es alternativa a if-elsif?", options: ["unless", "case", "while", "until"], answer: "case" },
+                { question: "¿Qué estructura repite mientras condición es verdadera?", options: ["if", "case", "while", "until"], answer: "while" },
+                { question: "¿Qué estructura repite hasta que condición es verdadera?", options: ["while", "until", "for", "each"], answer: "until" },
+                { question: "¿Qué valores son falsy en Ruby?", options: ["nil, false", "0, ''", "Solo nil", "Todos los valores"], answer: "nil, false" },
+                { question: "¿Qué hace el operador ternario?", options: ["Condición larga", "Condición corta", "Bucle", "Función"], answer: "Condición corta" },
+                { question: "¿Qué palabra clave termina case/when?", options: ["end", "break", "else", "default"], answer: "end" }
+            ]
+        },
+        ...Array.from({ length: 15 }, (_, i) => ({
+            title: `Nivel ${i + 6} - Tema Avanzado de Ruby`,
+            lesson: Array.from({ length: 10 }, (_, j) => ({ title: `Concepto ${j + 1} del Nivel ${i + 6}`, content: `<p>Contenido avanzado de Ruby para el nivel ${i + 6}, punto ${j + 1}. Aquí se cubrirían temas como módulos avanzados, metaprogramming, gems, testing, frameworks web como Rails, bases de datos con Ruby, APIs, deployment, mejores prácticas, etc.</p>` })),
+            quiz: Array.from({ length: 10 }, (_, j) => ({ question: `Pregunta ${j + 1} del nivel ${i + 6}?`, options: ["Opción A", "Opción B", "Opción C"], answer: "Opción A" }))
+        }))
+    ];
+
+    // --- LÓGICA DE LA APLICACIÓN ---
+    let currentLevel = 0;
+    let unlockedLevel = 1;
+    let completedLevels = [];
+    let currentLessonStep = 0;
+    let currentQuizQuestion = 0;
+    let score = 0;
+    const COURSE_ID = 'ruby';
+
+    const panels = {
+        levelSelection: document.getElementById('level-selection-panel'),
+        lesson: document.getElementById('lesson-panel'),
+        quiz: document.getElementById('quiz-panel'),
+        results: document.getElementById('results-panel')
+    };
+
+    // --- THEME ---
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+
+    function showPanel(panelName) {
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        panels[panelName].classList.add('active');
+        lucide.createIcons();
+    }
+
+    function saveProgress() {
+        localStorage.setItem(`${COURSE_ID}_levelUnlocked`, unlockedLevel);
+        localStorage.setItem(`${COURSE_ID}_completedLevels`, JSON.stringify(completedLevels));
+    }
+
+    function loadProgress() {
+        const savedUnlocked = localStorage.getItem(`${COURSE_ID}_levelUnlocked`);
+        if (savedUnlocked) unlockedLevel = parseInt(savedUnlocked, 10);
+        const savedCompleted = localStorage.getItem(`${COURSE_ID}_completedLevels`);
+        if (savedCompleted) completedLevels = JSON.parse(savedCompleted);
+    }
+
+    function renderLevelSelection() {
+        const levelGrid = document.getElementById('level-grid');
+        levelGrid.innerHTML = '';
+        for (let i = 1; i <= 20; i++) {
+            const levelIndex = i - 1;
+            const node = document.createElement('div');
+            node.className = 'level-node';
+
+            let status = 'locked';
+            let icon = 'lock';
+            if (i < unlockedLevel || completedLevels.includes(levelIndex)) {
+                status = 'completed';
+                icon = 'check';
+            }
+            if (i === unlockedLevel && !completedLevels.includes(levelIndex)) {
+                status = 'unlocked';
+                icon = 'play';
+            }
+
+            node.classList.add(status);
+            node.innerHTML = `
+                <div class="level-icon-wrapper">
+                    <i data-lucide="${icon}" class="w-8 h-8"></i>
+                </div>
+                <span class="level-number">Nivel ${i}</span>`;
+
+            if(status !== 'locked') {
+                node.onclick = () => startLevel(levelIndex);
+            }
+
+            levelGrid.appendChild(node);
+        }
+        lucide.createIcons();
+    }
+
+    function startLevel(levelIndex) {
+        currentLevel = levelIndex;
+        currentLessonStep = 0;
+        renderLesson();
+        showPanel('lesson');
+    }
+
+    function renderLesson() {
+        const levelData = courseData[currentLevel];
+        const stepData = levelData.lesson[currentLessonStep];
+
+        document.getElementById('lesson-title').textContent = `Nivel ${currentLevel + 1}: ${stepData.title}`;
+        document.getElementById('lesson-content').innerHTML = stepData.content;
+        document.getElementById('lesson-step').textContent = `${currentLessonStep + 1} / ${levelData.lesson.length}`;
+
+        const progress = ((currentLessonStep + 1) / levelData.lesson.length) * 100;
+        document.getElementById('lesson-progress').style.width = `${progress}%`;
+
+        const prevBtn = document.getElementById('prev-btn');
+        prevBtn.disabled = currentLessonStep === 0;
+
+        document.getElementById('next-btn').textContent = (currentLessonStep === levelData.lesson.length - 1) ? 'Iniciar Quiz' : 'Siguiente';
+    }
+
+    function startQuiz() {
+        currentQuizQuestion = 0;
+        score = 0;
+        renderQuizQuestion();
+        showPanel('quiz');
+        // Bloquear chat durante el quiz
+        document.getElementById('chat-modal').classList.add('hidden');
+        document.getElementById('chat-toggle-btn').style.display = 'none';
+    }
+
+    function renderQuizQuestion() {
+        const levelData = courseData[currentLevel];
+        const questionData = levelData.quiz[currentQuizQuestion];
+
+        document.getElementById('quiz-level-title').textContent = `Quiz - Nivel ${currentLevel + 1}`;
+        document.getElementById('quiz-progress').textContent = `${currentQuizQuestion + 1}/${levelData.quiz.length}`;
+        document.getElementById('quiz-question').textContent = questionData.question;
+
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        // Crear letras fijas en orden a, b, c, d
+        const letters = ['a', 'b', 'c', 'd'];
+
+        // Barajar las opciones antes de asignarlas a las letras
+        const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+        // Crear opciones con letras fijas pero contenido aleatorio
+        letters.forEach((letter, index) => {
+            const optionButton = document.createElement('button');
+            optionButton.textContent = `${letter}) ${shuffledOptions[index]}`;
+            optionButton.className = 'quiz-option p-4 rounded-lg text-left';
+            optionButton.dataset.answer = shuffledOptions[index];
+            optionButton.onclick = () => checkAnswer(optionButton, shuffledOptions[index], questionData.answer);
+            optionsContainer.appendChild(optionButton);
+        });
+    }
+
+    function checkAnswer(button, selectedAnswer, correctAnswer) {
+        const options = document.querySelectorAll('.quiz-option');
+        options.forEach(opt => {
+            opt.classList.add('disabled');
+            if (opt.textContent.includes(correctAnswer)) {
+                opt.classList.add('correct');
+            } else if (opt.textContent.includes(selectedAnswer)) {
+                opt.classList.add('incorrect');
+            }
+        });
+
+        if (selectedAnswer === correctAnswer) score++;
+
+        setTimeout(() => {
+            currentQuizQuestion++;
+            if (currentQuizQuestion < courseData[currentLevel].quiz.length) {
+                renderQuizQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        const passed = score >= (courseData[currentLevel].quiz.length * 0.7); // 70% to pass
+        const resultsIcon = document.getElementById('results-icon');
+
+        document.getElementById('results-title').textContent = passed ? '¡Felicidades!' : 'Sigue Intentando';
+        resultsIcon.setAttribute('data-lucide', passed ? 'award' : 'repeat');
+        resultsIcon.style.color = passed ? 'var(--green)' : 'var(--yellow)';
+
+        document.getElementById('results-score').textContent = `Tu puntuación: ${score} / ${courseData[currentLevel].quiz.length}`;
+        document.getElementById('results-message').textContent = passed
+            ? '¡Has desbloqueado el siguiente nivel!'
+            : `Necesitas al menos ${Math.ceil(courseData[currentLevel].quiz.length * 0.7)} respuestas correctas para pasar. ¡No te rindas!`;
+
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        if (passed) {
+            if (!completedLevels.includes(currentLevel)) {
+                completedLevels.push(currentLevel);
+            }
+            if (unlockedLevel <= currentLevel + 1) {
+                unlockedLevel = currentLevel + 2;
+            }
+            saveProgress();
+            nextLevelBtn.classList.remove('hidden');
+        } else {
+            nextLevelBtn.classList.add('hidden');
+        }
+        showPanel('results');
+    }
+
+    // Event Listeners
+    document.getElementById('next-btn').addEventListener('click', () => {
+        if (currentLessonStep < courseData[currentLevel].lesson.length - 1) {
+            currentLessonStep++;
+            renderLesson();
+        } else {
+            startQuiz();
+        }
+    });
+    document.getElementById('prev-btn').addEventListener('click', () => {
+        if (currentLessonStep > 0) {
+            currentLessonStep--;
+            renderLesson();
+        }
+    });
+    document.getElementById('close-lesson-btn').addEventListener('click', () => {
+        renderLevelSelection();
+        showPanel('levelSelection');
+    });
+    document.getElementById('retry-lesson-btn').addEventListener('click', () => startLevel(currentLevel));
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+        if(currentLevel + 1 < courseData.length){
+            startLevel(currentLevel + 1);
+        } else {
+              renderLevelSelection();
+              showPanel('levelSelection');
+        }
+    });
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        renderLevelSelection();
+        showPanel('levelSelection');
+    });
+
+    // --- LÓGICA DEL CHATBOT DE LA IA ---
+
+    const apiKey = "AIzaSyBxHIS5VwYBP6lmS50EExba18FLrfklgaU"; // API Key is provided by the environment
+    const model = 'gemini-2.5-flash-preview-09-2025';
+    const chatModal = document.getElementById('chat-modal');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const chatSendBtn = document.getElementById('chat-send-btn');
+    const chatLoading = document.getElementById('chat-loading');
+
+    // System instruction que define la personalidad y las restricciones
+    const systemInstruction = `Eres un Asistente de Código amable y conciso, especializado en Ruby. Tu respuesta debe tener un tono amable, ser breve y utilizar un 20% de terminología técnica apropiada (como 'método', 'clase', 'objeto', 'variable', 'array', 'hash').
+
+REGLA CRÍTICA: Debes responder a las preguntas usando EXCLUSIVAMENTE la información que se te proporciona en el 'CONTEXTO DEL CURSO' a continuación.
+
+Si la pregunta NO tiene relación con Ruby, las lecciones, los niveles, o la estructura del curso proporcionada en el contexto, debes responder amablemente que tu función se limita a ayudar con el contenido de la academia, por ejemplo: "Mi función es asistir con las lecciones de Ruby. ¿Podrías preguntar algo sobre las clases o la estructura del curso?"
+`;
+
+    function getCourseContext() {
+        // Codifica el objeto completo del curso en una cadena JSON para dar contexto a la IA
+        return JSON.stringify(courseData, null, 2);
+    }
+
+    // Maneja la interfaz de usuario para el envío de mensajes
+    chatSendBtn.addEventListener('click', handleChatSubmit);
+
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+        chatModal.classList.toggle('hidden');
+        lucide.createIcons();
+    });
+
+    document.getElementById('chat-close-btn').addEventListener('click', () => {
+        chatModal.classList.add('hidden');
+    });
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !chatModal.classList.contains('hidden')) {
+            chatModal.classList.add('hidden');
+        }
+    });
+
+    function handleChatSubmit() {
+        const userQuery = chatInput.value.trim();
+        if (!userQuery) return;
+
+        // Mostrar el mensaje del usuario
+        appendMessage(userQuery, 'user');
+        chatInput.value = '';
+
+        // Desactivar entrada y mostrar carga
+        chatSendBtn.disabled = true;
+        chatInput.disabled = true;
+        chatLoading.classList.remove('hidden');
+
+        // Generar respuesta de la IA
+        generateAIResponse(userQuery);
+    }
+
+    function appendMessage(text, sender) {
+        const messageContainer = document.createElement('div');
+        messageContainer.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = `chat-message-bubble ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+
+        // Uso de innerText en lugar de innerHTML para prevenir XSS y asegurar texto plano
+        messageBubble.innerText = text;
+
+        messageContainer.appendChild(messageBubble);
+        chatMessages.appendChild(messageContainer);
+
+        // Desplazarse hacia abajo para ver el mensaje más reciente
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function callGeminiApi(prompt, retries = 0) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const courseContext = getCourseContext();
+
+        // Combina el contexto y la pregunta para la IA
+        const queryWithContext = `CONTEXTO DEL CURSO:\n---\n${courseContext}\n---\n\nPREGUNTA DEL USUARIO: ${prompt}`;
+
+        const payload = {
+            contents: [{ parts: [{ text: queryWithContext }] }],
+            systemInstruction: {
+                parts: [{ text: systemInstruction }]
+            }
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                if (response.status === 429 && retries < 3) {
+                    const delay = Math.pow(2, retries) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGeminiApi(prompt, retries + 1); // Retry with exponential backoff
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Disculpa, no pude generar una respuesta. Por favor, inténtalo de nuevo.";
+            return text;
+
+        } catch (error) {
+            console.error('Error al llamar a la API de Gemini:', error);
+            return "Lo siento, hubo un problema de conexión con el Asistente de Código. Por favor, revisa tu conexión o intenta más tarde.";
+        }
+    }
+
+    async function generateAIResponse(userQuery) {
+        const aiResponse = await callGeminiApi(userQuery);
+
+        // Restaurar UI
+        chatSendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatLoading.classList.add('hidden');
+
+        appendMessage(aiResponse, 'ai');
+    }
+
+    // --- LÓGICA DE TEMA (Día/Noche) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('#theme-toggle i');
+
+    function updateTheme(theme) {
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        localStorage.setItem('theme', theme);
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    // Inicialización de la aplicación
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        renderLevelSelection();
+        showPanel('levelSelection');
+
+        // Carga el tema guardado
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        updateTheme(savedTheme);
+
+        // Inicializar iconos de lucide para el botón del chat y tema
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+    </script>
+
+    <!-- Prism.js core and languages -->
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+</body>
+</html>

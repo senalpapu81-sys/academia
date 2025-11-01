@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de JavaScript - Code Lingua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+ </head>
+
+ <style>
+    :root {
+        --background: #1a1b26;
+        --foreground: #a9b1d6;
+        --card-background: #24283b;
+        --border: #414868;
+        --accent: #7aa2f7;
+        --accent-dark: #5a7edb;
+        --green: #9ece6a;
+        --yellow: #e0af68;
+        --red: #f7768e;
+        --font-sans: 'Inter', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+        color: var(--foreground);
+        font-family: var(--font-sans);
+        margin: 0;
+        padding: 0;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Fondo animado */
+    .background-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        transition: opacity 0.5s ease;
+    }
+
+    .background-day, .background-night {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 1s ease;
+    }
+
+    .background-day {
+        background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+    }
+
+    .background-night {
+        background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+    }
+
+    .dark .background-night {
+        opacity: 1;
+    }
+
+    .background-day {
+        opacity: 1;
+    }
+
+    .content-box {
+        background-color: rgba(36, 40, 59, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 4rem);
+        margin: 2rem;
+    }
+
+    /* Index Page Styles */
+    .main-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 4rem);
+        text-align: center;
+    }
+
+    .main-title {
+        font-size: 5rem;
+        font-weight: bold;
+        color: var(--accent);
+        text-shadow: 0 0 15px var(--accent);
+        margin-bottom: 1rem;
+    }
+
+    .main-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 3rem;
+        max-width: 600px;
+    }
+
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2.5rem;
+        width: 100%;
+        max-width: 1400px;
+        padding: 2rem 0;
+        justify-items: center;
+    }
+
+    .course-card-link {
+        text-decoration: none;
+    }
+
+    .course-card {
+        background: linear-gradient(135deg, var(--card-background) 0%, rgba(65, 72, 104, 0.5) 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        transition: all 0.4s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .course-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(158, 206, 106, 0.1) 100%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        border-radius: 20px;
+    }
+
+    .course-card:hover {
+        transform: translateY(-15px) scale(1.05);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(122, 162, 247, 0.3);
+        border-color: var(--accent);
+    }
+
+    .course-card:hover::before {
+        opacity: 1;
+    }
+
+    .course-icon {
+        font-size: 4rem;
+        color: var(--accent);
+        transition: transform 0.3s ease, color 0.3s ease;
+        z-index: 1;
+    }
+
+    .course-card:hover .course-icon {
+        transform: scale(1.1);
+        color: var(--yellow);
+    }
+
+    .course-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--foreground);
+        z-index: 1;
+        transition: color 0.3s ease;
+    }
+
+    .course-card:hover .course-title {
+        color: var(--yellow);
+    }
+
+    .course-description {
+        color: var(--foreground);
+        opacity: 0.7;
+        z-index: 1;
+        transition: opacity 0.3s ease;
+    }
+
+    .course-card:hover .course-description {
+        opacity: 1;
+    }
+
+    /* Course Page Styles */
+    .panel {
+        display: none;
+        animation: fadeIn 0.5s ease;
+        width: 100%;
+    }
+
+    .panel.active {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .code-block {
+        background-color: #1e1e2e;
+        border: 1px solid var(--border);
+        color: #c0caf5;
+        font-family: var(--font-mono);
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .code-block-header {
+        background-color: var(--border);
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .code-block-header span {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .code-block-header .bg-red-500 { background-color: var(--red); }
+    .code-block-header .bg-yellow-500 { background-color: var(--yellow); }
+    .code-block-header .bg-green-500 { background-color: var(--green); }
+
+    pre {
+        margin: 0;
+        padding: 1rem;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .code-block .language-html .tag,
+    .code-block .language-css .at-rule,
+    .code-block .language-javascript .keyword {
+        color: var(--accent);
+    }
+
+    .code-block .language-html .string,
+    .code-block .language-css .string,
+    .code-block .language-javascript .string {
+        color: var(--green);
+    }
+
+    .code-block .language-css .property,
+    .code-block .language-javascript .property {
+        color: var(--yellow);
+    }
+
+    .code-block .language-html .comment,
+    .code-block .language-css .comment,
+    .code-block .language-javascript .comment {
+        color: #5c6370;
+    }
+
+    .btn-primary {
+        background-color: var(--accent);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--accent-dark);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .quiz-option {
+        border: 2px solid var(--border);
+        background-color: transparent;
+        color: var(--foreground);
+        padding: 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        width: 100%;
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+    }
+
+    .quiz-option:hover:not(.disabled) {
+        border-color: var(--accent);
+        background-color: rgba(122, 162, 247, 0.1);
+    }
+
+    .quiz-option.correct {
+        border-color: var(--green);
+        background-color: rgba(158, 206, 106, 0.1);
+        color: var(--green);
+    }
+
+    .quiz-option.incorrect {
+        border-color: var(--red);
+        background-color: rgba(247, 118, 142, 0.1);
+        color: var(--red);
+    }
+
+    .quiz-option.disabled {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .level-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .level-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid;
+        transition: all 0.3s ease;
+    }
+
+    .level-number {
+        margin-top: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .level-node.locked .level-icon-wrapper {
+        border-color: var(--border);
+        color: var(--border);
+        background-color: transparent;
+    }
+
+    .level-node.unlocked .level-icon-wrapper {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .level-node.unlocked:hover .level-icon-wrapper {
+        background-color: var(--accent);
+        color: var(--card-background);
+        transform: scale(1.1);
+    }
+
+    .level-node.completed .level-icon-wrapper {
+        border-color: var(--green);
+        background-color: var(--green);
+        color: var(--card-background);
+    }
+
+    #level-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        gap: 32px 16px;
+        width: 100%;
+        max-width: 60rem;
+        margin: 0 auto;
+    }
+
+    .progress-bar-bg {
+        background-color: var(--border);
+        border-radius: 9999px;
+        height: 0.625rem;
+    }
+
+    .progress-bar-fill {
+        background-color: var(--accent);
+        height: 0.625rem;
+        border-radius: 9999px;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* Estilos para el contenido de la lección */
+    .lesson-content h3 {
+        color: var(--accent);
+        margin-top: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .lesson-content ul, .lesson-content ol {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .lesson-content li {
+        margin-bottom: 0.5rem;
+    }
+
+    .lesson-content code {
+        background-color: rgba(122, 162, 247, 0.1);
+        color: var(--accent);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+    }
+
+    .lesson-content strong {
+        color: var(--yellow);
+    }
+
+    .lesson-content p {
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+
+    /* Chat Styles */
+    #chat-toggle-btn {
+        background-color: var(--yellow) !important;
+        color: var(--card-background) !important;
+        border: none !important;
+        box-shadow: 0 4px 12px rgba(224, 175, 104, 0.3) !important;
+    }
+
+    #chat-toggle-btn:hover {
+        background-color: var(--accent) !important;
+        transform: scale(1.1) !important;
+        box-shadow: 0 6px 16px rgba(224, 175, 104, 0.4) !important;
+    }
+
+    #chat-modal {
+        background-color: var(--card-background) !important;
+        border: 1px solid var(--border) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    #chat-messages {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+    }
+
+    #chat-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #chat-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #chat-messages::-webkit-scrollbar-thumb {
+        background-color: var(--border);
+        border-radius: 3px;
+    }
+
+    #chat-messages::-webkit-scrollbar-thumb:hover {
+        background-color: var(--accent);
+    }
+
+    #chat-input {
+        background-color: var(--background) !important;
+        border: 1px solid var(--border) !important;
+        color: var(--foreground) !important;
+    }
+
+    #chat-input:focus {
+        outline: none !important;
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 2px rgba(122, 162, 247, 0.2) !important;
+    }
+
+    #chat-send-btn {
+        background-color: var(--accent) !important;
+        border: none !important;
+    }
+
+    #chat-send-btn:hover:not(:disabled) {
+        background-color: var(--accent-dark) !important;
+    }
+
+    #chat-loading {
+        color: var(--yellow) !important;
+    }
+
+    .chat-message-bubble {
+        max-width: 85% !important;
+        padding: 0.75rem !important;
+        border-radius: 12px !important;
+        font-size: 0.875rem !important;
+        line-height: 1.4 !important;
+        word-wrap: break-word !important;
+    }
+
+    .user-message {
+        background-color: var(--accent) !important;
+        color: white !important;
+        margin-left: auto !important;
+    }
+
+    .ai-message {
+        background-color: var(--border) !important;
+        color: var(--foreground) !important;
+        margin-right: auto !important;
+    }
+
+    /* Responsive Chat */
+    @media (max-width: 640px) {
+        #chat-modal {
+            width: 95% !important;
+            height: 400px !important;
+            bottom: 80px !important;
+            right: 2.5% !important;
+            left: 2.5% !important;
+        }
+
+        .chat-message-bubble {
+            max-width: 90% !important;
+            font-size: 0.8rem !important;
+        }
+    }
+
+    @media (min-width: 641px) {
+        #chat-modal {
+            width: 320px !important;
+            height: 450px !important;
+            bottom: 80px !important;
+            right: 24px !important;
+        }
+    }
+
+    /* Asegurar que el modal se oculte correctamente */
+    #chat-modal.hidden {
+        display: none !important;
+    }
+
+    /* Mejorar la funcionalidad del botón de cierre */
+    #chat-close-btn {
+        cursor: pointer !important;
+        padding: 8px !important;
+        border-radius: 6px !important;
+        transition: all 0.2s ease !important;
+        color: var(--foreground) !important;
+    }
+
+    #chat-close-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        transform: scale(1.1) !important;
+    }
+
+    /* Header del chat mejorado */
+    #chat-modal header {
+        background-color: rgba(26, 27, 38, 0.9) !important;
+        backdrop-filter: blur(10px) !important;
+    }
+
+    /* Prism.js Tokyo Night inspired theme */
+    /* Base from Prism default, colors adapted to Tokyo Night */
+    code[class*="language-"], pre[class*="language-"] {
+        color: #c0caf5;
+        background: #1a1b26;
+        text-shadow: none;
+        font-family: "JetBrains Mono", Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        direction: ltr;
+        text-align: left;
+        white-space: pre;
+        word-spacing: normal;
+        word-break: normal;
+        tab-size: 2;
+        hyphens: none;
+    }
+
+    pre[class*="language-"] {
+        padding: 1rem;
+        margin: 0;
+        overflow: auto;
+        border-radius: 10px;
+        border: 1px solid #414868;
+        background: #1e1e2e;
+    }
+
+    :not(pre) > code[class*="language-"] {
+        padding: .15rem .35rem;
+        border-radius: .35rem;
+        background: rgba(122,162,247,.12);
+        color: #7aa2f7;
+        border: 1px solid #414868;
+    }
+
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+        color: #565f89;
+    }
+
+    .token.punctuation { color: #c0caf5; }
+
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted {
+        color: #ff9e64;
+    }
+
+    .token.selector,
+    .token.attr-name,
+    .token.string,
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+        color: #9ece6a;
+    }
+
+    .token.operator,
+    .token.entity,
+    .token.url,
+    .language-css .token.string,
+    .style .token.string {
+        color: #c0caf5;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword { color: #bb9af7; }
+
+    .token.function,
+    .token.class-name { color: #7aa2f7; }
+
+    .token.regex,
+    .token.important,
+    .token.variable { color: #e0af68; }
+
+    .token.bold { font-weight: bold; }
+    .token.italic { font-style: italic; }
+
+    .token.entity { cursor: help; }
+
+    /***** Line numbers plugin *****/
+    pre.line-numbers {
+        position: relative;
+        padding-left: 3.2em;
+        counter-reset: linenumber;
+    }
+    pre.line-numbers > code { position: relative; }
+
+    .line-numbers .line-numbers-rows {
+        position: absolute;
+        pointer-events: none;
+        top: 0; left: 0;
+        width: 3em;
+        border-right: 1px solid #2b3050;
+        background: #1a1b26;
+        user-select: none;
+    }
+
+    .line-numbers-rows > span {
+        display: block;
+        counter-increment: linenumber;
+    }
+
+    .line-numbers-rows > span:before {
+        content: counter(linenumber);
+        display: block;
+        padding: 0 .8em 0 .6em;
+        color: #565f89;
+        text-align: right;
+    }
+
+    /***** Toolbar plugin *****/
+    .prism-toolbar {
+        position: absolute;
+        top: .4rem;
+        right: .4rem;
+    }
+    .prism-toolbar button, .prism-toolbar span {
+        background: #24283b;
+        color: #a9b1d6;
+        border: 1px solid #414868;
+        border-radius: 6px;
+        padding: .25rem .5rem;
+        font-size: .75rem;
+    }
+    .prism-toolbar button:hover { background: #2b3050; }
+ </style>
+
+ <body>
+   <div class="background-container">
+       <div class="background-day"></div>
+       <div class="background-night"></div>
+   </div>
+   <div class="content-box">
+        <div id="level-selection-panel" class="panel active flex-col items-center justify-center p-8">
+            <a href="index.html" class="absolute top-6 left-6 flex items-center gap-2 text-sm hover:underline" style="color: var(--accent-color);"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver al Menú</a>
+            <button id="theme-toggle" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-700 transition-colors">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--accent-color);">Curso de JavaScript</h1>
+            <p class="mb-12">Selecciona un nivel y aprende a dar interactividad y poder a tus sitios web.</p>
+            <div id="level-grid"></div>
+        </div>
+        <div id="lesson-panel" class="panel flex-col p-4 md:p-8">
+            <div class="flex-grow w-full max-w-4xl mx-auto flex flex-col">
+                <header class="flex items-center justify-between mb-4">
+                    <h2 id="lesson-title" class="text-2xl md:text-3xl font-bold"></h2>
+                    <button id="close-lesson-btn" class="p-2 rounded-full hover:bg-gray-700">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </header>
+                <div class="w-full progress-bar-bg rounded-full h-2.5 mb-6">
+                    <div id="lesson-progress" class="progress-bar-fill h-2.5 rounded-full" style="width: 10%;"></div>
+                </div>
+                <div id="lesson-content" class="flex-grow prose prose-invert max-w-none prose-p:text-lg prose-headings:text-white prose-strong:text-white overflow-y-auto"></div>
+                <script>
+                  // Re-highlight when lesson content changes
+                  const observer = new MutationObserver(() => {
+                    requestAnimationFrame(() => Prism.highlightAll());
+                  });
+                  observer.observe(document, { subtree: true, childList: true });
+                </script>
+                <footer class="flex justify-between items-center mt-6">
+                    <button id="prev-btn" class="btn-primary" disabled>Anterior</button>
+                    <span id="lesson-step" class="font-mono">1 / 10</span>
+                    <button id="next-btn" class="btn-primary">Siguiente</button>
+                </footer>
+            </div>
+        </div>
+        <div id="quiz-panel" class="panel flex-col items-center justify-center p-4">
+            <div class="w-full max-w-2xl">
+                <header class="flex justify-between items-center mb-6">
+                    <h2 id="quiz-level-title" class="text-2xl font-bold">Quiz - Nivel 1</h2>
+                    <span id="quiz-progress" class="font-mono text-lg">1/10</span>
+                </header>
+                <p id="quiz-question" class="text-xl md:text-2xl text-center mb-8"></p>
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+        <div id="results-panel" class="panel flex-col items-center justify-center text-center p-4">
+            <i id="results-icon" class="w-24 h-24 mb-6"></i>
+            <h2 id="results-title" class="text-4xl font-bold mb-4"></h2>
+            <p id="results-score" class="text-2xl mb-2"></p>
+            <p id="results-message" class="mb-8"></p>
+            <div class="flex gap-4">
+                <button id="retry-lesson-btn" class="btn-primary">Repetir Lección</button>
+                <button id="next-level-btn" class="btn-primary hidden">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button id="chat-toggle-btn" class="fixed bottom-6 right-6 p-4 rounded-full shadow-xl z-50 transition-all duration-300 transform hover:scale-110" style="background-color: var(--yellow); color: var(--card-background);">
+        <i data-lucide="message-square" class="w-7 h-7"></i>
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed bottom-20 right-6 w-80 h-[450px] rounded-xl shadow-2xl z-50 flex flex-col hidden" style="background-color: var(--card-background); border: 1px solid var(--border);">
+        <!-- Chat Header -->
+        <header class="p-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+            <div class="flex items-center">
+                <i data-lucide="sparkles" class="w-5 h-5 mr-2" style="color: var(--yellow);"></i>
+                <h3 class="font-semibold text-lg" style="color: var(--accent);">Asistente de Código</h3>
+            </div>
+            <button id="chat-close-btn" class="p-1 rounded-full hover:bg-gray-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-messages" class="flex-grow p-3 overflow-y-auto space-y-3">
+            <!-- Mensaje de Bienvenida de la IA -->
+            <div class="flex justify-start">
+                <div class="ai-message chat-message-bubble">
+                    Hola. Soy tu Asistente de Código. Pregunta sobre el contenido, la estructura o las funciones de JavaScript que hemos visto en el curso.
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="p-3 border-t" style="border-color: var(--border);">
+            <div class="flex gap-2">
+                <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." class="flex-grow p-2 rounded-lg text-sm focus:ring-0" style="background-color: var(--background); border: 1px solid var(--border); color: var(--foreground);" onkeydown="if(event.key === 'Enter') document.getElementById('chat-send-btn').click()">
+                <button id="chat-send-btn" class="p-2 rounded-lg transition-colors disabled:opacity-50" style="background-color: var(--accent); color: white;">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="chat-loading" class="text-xs text-center mt-1 hidden" style="color: var(--yellow);">Analizando la estructura...</p>
+        </div>
+    </div>
+
+    <script>
+    // --- DATOS DEL CURSO ---
+    const courseData = [
+        { // Nivel 1
+            title: "El Cerebro de la Web",
+            lesson: [
+                { title: "¿Qué es JavaScript?", content: `<p>JavaScript (JS) es un <strong>lenguaje de programación</strong> que permite crear contenido dinámico e interactivo. Si HTML es el esqueleto y CSS la piel, JS es el sistema nervioso que lo hace reaccionar.</p>`},
+                { title: "La Consola", content: `<p>La herramienta más importante para un programador de JS es la consola del navegador. Puedes enviar mensajes a la consola con <code>console.log()</code> para depurar tu código y ver qué está pasando.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log("¡Hola, Mundo!");</code></pre></div>` },
+                { title: "Variables con 'let'", content: `<p>Una variable es un contenedor para almacenar datos. Usamos la palabra clave <code>let</code> para declarar variables cuyo valor puede cambiar.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let edad = 25;\nconsole.log(edad); // Muestra 25\nedad = 26;\nconsole.log(edad); // Muestra 26</code></pre></div>`},
+                { title: "Constantes con 'const'", content: `<p>Cuando un valor no debe cambiar nunca, usamos <code>const</code>. Intentar reasignar una constante dará un error. Es una buena práctica para valores fijos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const fechaDeNacimiento = "1998-01-15";\n// fechaDeNacimiento = "2000-02-20"; // Error</code></pre></div>`},
+                { title: "Tipos de Datos: String", content: `<p>Un <strong>String</strong> es una cadena de texto. Siempre va entre comillas (simples o dobles).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let nombre = "Ana";</code></pre></div>`},
+                { title: "Tipos de Datos: Number", content: `<p>Un <strong>Number</strong> se usa para números, tanto enteros como decimales.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let pi = 3.1416;\nlet cantidad = 100;</code></pre></div>`},
+                { title: "Tipos de Datos: Boolean", content: `<p>Un <strong>Boolean</strong> solo puede tener dos valores: <code>true</code> (verdadero) o <code>false</code> (falso). Se usa para lógica y condicionales.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let esMayorDeEdad = true;</code></pre></div>`},
+                { title: "Comentarios en JS", content: `<p>Hay dos tipos: de una línea, que empiezan con <code>//</code>, y multilínea, que están entre <code>/*</code> y <code>*/</code>.</p>`},
+                { title: "Aritmética Básica", content: `<p>Puedes realizar operaciones matemáticas: suma (<code>+</code>), resta (<code>-</code>), multiplicación (<code>*</code>) y división (<code>/</code>).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let total = 10 + 5 * 2; // total es 20</code></pre></div>`},
+                { title: "¡Listo para el Quiz!", content: "<p>Has dado tus primeros pasos en el lenguaje que impulsa la web moderna. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Para qué sirve console.log()?", options: ["Para mostrar un error", "Para escribir en la página", "Para mostrar mensajes en la consola"], answer: "Para mostrar mensajes en la consola" },
+                { question: "¿Qué palabra clave se usa para una variable que puede cambiar?", options: ["const", "let", "var"], answer: "let" },
+                { question: "El valor 'true' es de tipo...", options: ["String", "Number", "Boolean"], answer: "Boolean" },
+                { question: "¿Qué palabra clave se usa para un valor que NO debe cambiar?", options: ["const", "let", "static"], answer: "const" },
+                { question: "El texto en JS se conoce como...", options: ["Sentence", "String", "Text"], answer: "String" },
+                { question: "¿Cómo se inicia un comentario de una sola línea?", options: ["//", "/*", "<!--"], answer: "//" },
+                { question: "¿Cuál es el resultado de '10 + 5 * 2'?", options: ["30", "20", "17"], answer: "20" },
+                { question: "'\"Hola\"' es un ejemplo de un...", options: ["Number", "Boolean", "String"], answer: "String" },
+                { question: "¿Qué valor NO es un booleano?", options: ["true", "false", "'true'"], answer: "'true'" },
+                { question: "¿JS es un lenguaje de...?", options: ["Marcado", "Estilos", "Programación"], answer: "Programación" }
+            ]
+        },
+        { // Nivel 2
+            title: "Funciones Básicas",
+            lesson: [
+                { title: "Declaración de Funciones", content: `<p>Las funciones son bloques de código reutilizables. Se declaran con la palabra clave <code>function</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function saludar(nombre) {
+    return "¡Hola, " + nombre + "!";
+}</code></pre></div>` },
+                { title: "Llamando Funciones", content: `<p>Para ejecutar una función, la llamas con su nombre seguido de paréntesis y argumentos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(saludar("Ana")); // ¡Hola, Ana!</code></pre></div>` },
+                { title: "Parámetros y Argumentos", content: `<p>Los parámetros son las variables que recibe la función. Los argumentos son los valores que se pasan al llamar la función.</p>` },
+                { title: "Return Statement", content: `<p>La declaración <code>return</code> termina la función y devuelve un valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function sumar(a, b) {
+    return a + b;
+}</code></pre></div>` },
+                { title: "Funciones sin Parámetros", content: `<p>Las funciones pueden no recibir parámetros.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function decirHola() {
+    return "¡Hola!";
+}</code></pre></div>` },
+                { title: "Scope de Variables", content: `<p>Las variables declaradas dentro de una función son locales a esa función.</p>` },
+                { title: "Funciones como Valores", content: `<p>Las funciones pueden asignarse a variables y pasarse como argumentos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const miFuncion = saludar;
+console.log(miFuncion("Juan")); // ¡Hola, Juan!</code></pre></div>` },
+                { title: "Arrow Functions", content: `<p>Sintaxis moderna para funciones usando <code>=></code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const multiplicar = (a, b) => a * b;</code></pre></div>` },
+                { title: "Funciones Anónimas", content: `<p>Funciones sin nombre, útiles como callbacks.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las funciones son el corazón de la programación. ¡Demuestra que las dominas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cómo se declara una función?", options: ["function miFuncion()", "def miFuncion()", "func miFuncion()", "declare miFuncion()"], answer: "function miFuncion()" },
+                { question: "¿Qué hace return?", options: ["Termina la función", "Devuelve un valor", "Crea una variable", "Todas las anteriores"], answer: "Todas las anteriores" },
+                { question: "¿Qué son los parámetros?", options: ["Valores que devuelve la función", "Variables que recibe la función", "Nombre de la función", "Tipo de función"], answer: "Variables que recibe la función" },
+                { question: "¿Qué sintaxis es más moderna?", options: ["function", "arrow functions", "ambas", "ninguna"], answer: "arrow functions" },
+                { question: "¿Dónde existen las variables locales?", options: ["En toda la aplicación", "Solo dentro de la función", "En el navegador", "En el servidor"], answer: "Solo dentro de la función" },
+                { question: "¿Cómo llamas una función?", options: ["miFuncion{}", "miFuncion()", "miFuncion[]", "miFuncion<>"], answer: "miFuncion()" },
+                { question: "¿Qué es una función anónima?", options: ["Función sin nombre", "Función con errores", "Función muy pequeña", "Función lenta"], answer: "Función sin nombre" },
+                { question: "¿Para qué sirven las funciones?", options: ["Solo para matemáticas", "Reutilizar código", "Crear variables", "Mostrar mensajes"], answer: "Reutilizar código" },
+                { question: "¿Qué devuelve una función sin return?", options: ["null", "undefined", "error", "nada"], answer: "undefined" },
+                { question: "¿Dónde se pueden asignar funciones?", options: ["Solo en variables", "En arrays", "En objetos", "Todas las anteriores"], answer: "Todas las anteriores" }
+            ]
+        },
+        { // Nivel 3
+            title: "Arrays",
+            lesson: [
+                { title: "Creando Arrays", content: `<p>Los arrays almacenan múltiples valores en una sola variable.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const frutas = ["manzana", "banana", "naranja"];</code></pre></div>` },
+                { title: "Accediendo a Elementos", content: `<p>Los elementos se acceden por índice, empezando desde 0.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(frutas[0]); // manzana
+console.log(frutas[2]); // naranja</code></pre></div>` },
+                { title: "Modificando Arrays", content: `<p>Puedes cambiar elementos asignando nuevos valores.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">frutas[1] = "pera";
+console.log(frutas); // ["manzana", "pera", "naranja"]</code></pre></div>` },
+                { title: "Longitud del Array", content: `<p>La propiedad <code>length</code> devuelve el número de elementos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(frutas.length); // 3</code></pre></div>` },
+                { title: "Métodos: push() y pop()", content: `<p><code>push()</code> añade al final, <code>pop()</code> elimina del final.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">frutas.push("uva"); // añade "uva"
+frutas.pop(); // elimina "uva"</code></pre></div>` },
+                { title: "Métodos: unshift() y shift()", content: `<p><code>unshift()</code> añade al principio, <code>shift()</code> elimina del principio.</p>` },
+                { title: "Método: indexOf()", content: `<p>Encuentra el índice de un elemento.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(frutas.indexOf("banana")); // 1</code></pre></div>` },
+                { title: "Método: includes()", content: `<p>Verifica si un elemento existe en el array.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(frutas.includes("manzana")); // true</code></pre></div>` },
+                { title: "Método: slice()", content: `<p>Crea una copia superficial de una porción del array.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const primerasDos = frutas.slice(0, 2); // ["manzana", "banana"]</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los arrays organizan datos. ¡Muestra que sabes manejarlos!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cómo se crean arrays?", options: ["[]", "{}", "()", "<>"], answer: "[]" },
+                { question: "¿Desde qué índice empiezan los arrays?", options: ["1", "0", "-1", "Ninguno"], answer: "0" },
+                { question: "¿Qué hace push()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Añade al final" },
+                { question: "¿Qué devuelve length?", options: ["Número de elementos", "Primer elemento", "Último elemento", "Tipo de array"], answer: "Número de elementos" },
+                { question: "¿Qué hace pop()?", options: ["Añade elemento", "Elimina último elemento", "Ordena array", "Invierte array"], answer: "Elimina último elemento" },
+                { question: "¿Qué hace indexOf()?", options: ["Cuenta elementos", "Encuentra índice", "Ordena elementos", "Filtra elementos"], answer: "Encuentra índice" },
+                { question: "¿Qué devuelve includes()?", options: ["Índice", "Booleano", "Array", "Número"], answer: "Booleano" },
+                { question: "¿Qué hace slice()?", options: ["Modifica array original", "Crea copia de porción", "Añade elementos", "Elimina elementos"], answer: "Crea copia de porción" },
+                { question: "¿Qué hace shift()?", options: ["Elimina primer elemento", "Elimina último elemento", "Añade al principio", "Añade al final"], answer: "Elimina primer elemento" },
+                { question: "¿Qué hace unshift()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Añade al principio" }
+            ]
+        },
+        { // Nivel 4
+            title: "Objetos",
+            lesson: [
+                { title: "Creando Objetos", content: `<p>Los objetos almacenan datos en pares clave-valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const persona = {
+    nombre: "Ana",
+    edad: 25,
+    ciudad: "Madrid"
+};</code></pre></div>` },
+                { title: "Accediendo a Propiedades", content: `<p>Usa notación de punto o corchetes.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(persona.nombre); // Ana
+console.log(persona["edad"]); // 25</code></pre></div>` },
+                { title: "Modificando Propiedades", content: `<p>Puedes cambiar valores de propiedades existentes.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">persona.edad = 26;
+persona["ciudad"] = "Barcelona";</code></pre></div>` },
+                { title: "Añadiendo Propiedades", content: `<p>Puedes añadir nuevas propiedades a objetos existentes.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">persona.profesion = "desarrolladora";</code></pre></div>` },
+                { title: "Eliminando Propiedades", content: `<p>Usa el operador <code>delete</code> para eliminar propiedades.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">delete persona.ciudad;</code></pre></div>` },
+                { title: "Métodos en Objetos", content: `<p>Las funciones dentro de objetos se llaman métodos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">persona.saludar = function() {
+    return "Hola, soy " + this.nombre;
+};</code></pre></div>` },
+                { title: "Objetos Anidados", content: `<p>Los objetos pueden contener otros objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">persona.direccion = {
+    calle: "Gran Vía",
+    numero: 123
+};</code></pre></div>` },
+                { title: "Método Object.keys()", content: `<p>Devuelve un array con las claves del objeto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">console.log(Object.keys(persona));</code></pre></div>` },
+                { title: "Método Object.values()", content: `<p>Devuelve un array con los valores del objeto.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los objetos modelan el mundo real. ¡Demuestra que los entiendes!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cómo se crean objetos?", options: ["[]", "{}", "()", "<>"], answer: "{}" },
+                { question: "¿Cómo accedes a propiedades?", options: ["Notación de punto", "Corchetes", "Ambas", "Ninguna"], answer: "Ambas" },
+                { question: "¿Qué es this en un método?", options: ["El objeto global", "El objeto que contiene el método", "Una función", "Una variable"], answer: "El objeto que contiene el método" },
+                { question: "¿Qué hace delete?", options: ["Añade propiedades", "Elimina propiedades", "Modifica propiedades", "Copia propiedades"], answer: "Elimina propiedades" },
+                { question: "¿Qué devuelve Object.keys()?", options: ["Valores", "Claves", "Objeto completo", "Número de propiedades"], answer: "Claves" },
+                { question: "¿Qué devuelve Object.values()?", options: ["Claves", "Valores", "Objeto completo", "Número de propiedades"], answer: "Valores" },
+                { question: "¿Pueden los objetos contener otros objetos?", options: ["Sí", "No", "Solo arrays", "Solo funciones"], answer: "Sí" },
+                { question: "¿Cómo se llaman las funciones dentro de objetos?", options: ["Funciones", "Métodos", "Propiedades", "Variables"], answer: "Métodos" },
+                { question: "¿Qué es JSON?", options: ["JavaScript Object Notation", "Java Script Object Network", "Java Simple Object Notation", "JavaScript Object Network"], answer: "JavaScript Object Notation" },
+                { question: "¿Para qué sirven los objetos?", options: ["Solo almacenar números", "Modelar datos complejos", "Crear arrays", "Definir funciones"], answer: "Modelar datos complejos" }
+            ]
+        },
+        { // Nivel 5
+            title: "Condicionales",
+            lesson: [
+                { title: "If Statement", content: `<p>Ejecuta código si una condición es verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">if (edad >= 18) {
+    console.log("Eres mayor de edad");
+}</code></pre></div>` },
+                { title: "Else Statement", content: `<p>Ejecuta código alternativo si la condición es falsa.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">if (edad >= 18) {
+    console.log("Mayor de edad");
+} else {
+    console.log("Menor de edad");
+}</code></pre></div>` },
+                { title: "Else If", content: `<p>Permite múltiples condiciones.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">if (nota >= 90) {
+    console.log("Excelente");
+} else if (nota >= 70) {
+    console.log("Bueno");
+} else {
+    console.log("Necesita mejorar");
+}</code></pre></div>` },
+                { title: "Operadores de Comparación", content: `<p>==, ===, !=, !==, <, >, <=, >=</p>` },
+                { title: "Operadores Lógicos", content: `<p>&& (AND), || (OR), ! (NOT)</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">if (edad >= 18 && tieneLicencia) {
+    console.log("Puede conducir");
+}</code></pre></div>` },
+                { title: "Truthy y Falsy", content: `<p>Valores que se consideran verdaderos o falsos en condiciones.</p>` },
+                { title: "Switch Statement", content: `<p>Alternativa a múltiples if-else.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">switch (dia) {
+    case "lunes":
+        console.log("Inicio de semana");
+        break;
+    default:
+        console.log("Otro día");
+}</code></pre></div>` },
+                { title: "Operador Ternario", content: `<p>Sintaxis corta para condiciones simples.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const mensaje = edad >= 18 ? "Mayor" : "Menor";</code></pre></div>` },
+                { title: "Condiciones Anidadas", content: `<p>Puedes poner condiciones dentro de otras condiciones.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los condicionales toman decisiones. ¡Muestra que sabes decidir!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué estructura controla el flujo?", options: ["Funciones", "Arrays", "Condicionales", "Objetos"], answer: "Condicionales" },
+                { question: "¿Qué hace if?", options: ["Ejecuta siempre", "Ejecuta si condición es verdadera", "Ejecuta si condición es falsa", "No ejecuta nada"], answer: "Ejecuta si condición es verdadera" },
+                { question: "¿Qué hace else?", options: ["Ejecuta si verdadero", "Ejecuta si falso", "Siempre ejecuta", "Nunca ejecuta"], answer: "Ejecuta si falso" },
+                { question: "¿Cuál es el operador lógico AND?", options: ["&&", "||", "!", "=="], answer: "&&" },
+                { question: "¿Cuál es el operador lógico OR?", options: ["&&", "||", "!", "=="], answer: "||" },
+                { question: "¿Cuál es el operador lógico NOT?", options: ["&&", "||", "!", "=="], answer: "!" },
+                { question: "¿Qué hace el operador ternario?", options: ["Condición larga", "Condición corta", "Bucle", "Función"], answer: "Condición corta" },
+                { question: "¿Qué hace switch?", options: ["Alternativa a if-else", "Crea arrays", "Define funciones", "Crea objetos"], answer: "Alternativa a if-else" },
+                { question: "¿Qué palabra termina cada case?", options: ["end", "break", "continue", "return"], answer: "break" },
+                { question: "¿Qué valores son falsy?", options: ["0, '', null, undefined", "1, 'hola', true", "Todos los valores", "Ningún valor"], answer: "0, '', null, undefined" }
+            ]
+        },
+        { // Nivel 6
+            title: "Bucles",
+            lesson: [
+                { title: "Bucle For", content: `<p>Ejecuta código un número específico de veces.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">for (let i = 0; i < 5; i++) {
+    console.log("Número: " + i);
+}</code></pre></div>` },
+                { title: "Bucle While", content: `<p>Ejecuta mientras una condición sea verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let contador = 0;
+while (contador < 5) {
+    console.log(contador);
+    contador++;
+}</code></pre></div>` },
+                { title: "Bucle Do-While", content: `<p>Ejecuta al menos una vez, luego verifica condición.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let num = 0;
+do {
+    console.log(num);
+    num++;
+} while (num < 5);</code></pre></div>` },
+                { title: "Break Statement", content: `<p>Termina el bucle inmediatamente.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">for (let i = 0; i < 10; i++) {
+    if (i === 5) break;
+    console.log(i);
+}</code></pre></div>` },
+                { title: "Continue Statement", content: `<p>Salta a la siguiente iteración.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">for (let i = 0; i < 5; i++) {
+    if (i === 2) continue;
+    console.log(i); // 0, 1, 3, 4
+}</code></pre></div>` },
+                { title: "For...in", content: `<p>Itera sobre propiedades de objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const persona = {nombre: "Ana", edad: 25};
+for (let clave in persona) {
+    console.log(clave + ": " + persona[clave]);
+}</code></pre></div>` },
+                { title: "For...of", content: `<p>Itera sobre valores de arrays/strings.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const frutas = ["manzana", "banana"];
+for (let fruta of frutas) {
+    console.log(fruta);
+}</code></pre></div>` },
+                { title: "Array.forEach()", content: `<p>Ejecuta función para cada elemento del array.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">frutas.forEach(function(fruta) {
+    console.log(fruta);
+});</code></pre></div>` },
+                { title: "Bucles Anidados", content: `<p>Bucles dentro de otros bucles.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los bucles repiten acciones. ¡Muestra que sabes repetir!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué tipo de bucle es for?", options: ["Definido", "Indefinido", "Ambos", "Ninguno"], answer: "Definido" },
+                { question: "¿Qué tipo de bucle es while?", options: ["Definido", "Indefinido", "Ambos", "Ninguno"], answer: "Indefinido" },
+                { question: "¿Qué hace break?", options: ["Sigue el bucle", "Termina el bucle", "Salta iteración", "Reinicia bucle"], answer: "Termina el bucle" },
+                { question: "¿Qué hace continue?", options: ["Termina bucle", "Salta a siguiente iteración", "Reinicia contador", "Cambia condición"], answer: "Salta a siguiente iteración" },
+                { question: "¿Qué itera for...in?", options: ["Valores de array", "Propiedades de objeto", "Índices de array", "Caracteres de string"], answer: "Propiedades de objeto" },
+                { question: "¿Qué itera for...of?", options: ["Propiedades de objeto", "Valores de array/string", "Índices de array", "Claves de objeto"], answer: "Valores de array/string" },
+                { question: "¿Qué hace forEach?", options: ["Ejecuta función por elemento", "Ordena array", "Filtra array", "Busca elemento"], answer: "Ejecuta función por elemento" },
+                { question: "¿Cuál se ejecuta al menos una vez?", options: ["for", "while", "do-while", "for-in"], answer: "do-while" },
+                { question: "¿Qué estructura controla la repetición?", options: ["Condicionales", "Funciones", "Bucles", "Objetos"], answer: "Bucles" },
+                { question: "¿Para qué sirven los bucles?", options: ["Tomar decisiones", "Repetir acciones", "Crear objetos", "Definir funciones"], answer: "Repetir acciones" }
+            ]
+        },
+        { // Nivel 7
+            title: "DOM Básico",
+            lesson: [
+                { title: "Qué es el DOM", content: `<p>Document Object Model - representación de la página web como objeto JavaScript.</p>` },
+                { title: "Seleccionando Elementos", content: `<p>Usa métodos como getElementById, querySelector, etc.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const titulo = document.getElementById("titulo");
+const parrafos = document.querySelectorAll("p");</code></pre></div>` },
+                { title: "Modificando Contenido", content: `<p>Cambia el texto con innerHTML o textContent.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">titulo.textContent = "Nuevo título";
+parrafos[0].innerHTML = "<strong>Texto destacado</strong>";</code></pre></div>` },
+                { title: "Modificando Atributos", content: `<p>Cambia atributos con setAttribute o propiedades directas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">imagen.src = "nueva-imagen.jpg";
+boton.setAttribute("disabled", "true");</code></pre></div>` },
+                { title: "Modificando Estilos", content: `<p>Cambia CSS con la propiedad style.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">elemento.style.color = "blue";
+elemento.style.backgroundColor = "yellow";</code></pre></div>` },
+                { title: "Creando Elementos", content: `<p>Usa createElement para crear nuevos elementos HTML.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const nuevoParrafo = document.createElement("p");
+nuevoParrafo.textContent = "Texto dinámico";</code></pre></div>` },
+                { title: "Añadiendo Elementos", content: `<p>Usa appendChild o insertBefore para añadir elementos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">contenedor.appendChild(nuevoParrafo);</code></pre></div>` },
+                { title: "Eliminando Elementos", content: `<p>Usa removeChild o remove() para eliminar elementos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">elemento.remove();</code></pre></div>` },
+                { title: "Event Listeners", content: `<p>Escuchan eventos como clicks, cambios, etc.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">boton.addEventListener("click", function() {
+    console.log("Botón clickeado");
+});</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>El DOM conecta JavaScript con HTML. ¡Muestra que sabes manipularlo!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué significa DOM?", options: ["Document Object Model", "Dynamic Object Method", "Data Object Model", "Document Oriented Model"], answer: "Document Object Model" },
+                { question: "¿Qué método selecciona por ID?", options: ["getElementById", "querySelector", "getElementsByClassName", "getElementsByTagName"], answer: "getElementById" },
+                { question: "¿Qué propiedad cambia el texto?", options: ["innerHTML", "textContent", "Ambas", "Ninguna"], answer: "Ambas" },
+                { question: "¿Qué método crea elementos?", options: ["createElement", "newElement", "makeElement", "buildElement"], answer: "createElement" },
+                { question: "¿Qué método añade elementos?", options: ["appendChild", "addChild", "insertChild", "putChild"], answer: "appendChild" },
+                { question: "¿Qué método elimina elementos?", options: ["removeChild", "deleteChild", "remove", "Todas las anteriores"], answer: "Todas las anteriores" },
+                { question: "¿Qué sirve para escuchar eventos?", options: ["addEventListener", "onEvent", "listenEvent", "eventHandler"], answer: "addEventListener" },
+                { question: "¿Qué propiedad cambia estilos?", options: ["css", "style", "design", "appearance"], answer: "style" },
+                { question: "¿Qué método selecciona múltiples elementos?", options: ["getElementById", "querySelector", "querySelectorAll", "getElementsByTagName"], answer: "querySelectorAll" },
+                { question: "¿Para qué sirve el DOM?", options: ["Crear servidores", "Manipular HTML con JS", "Crear bases de datos", "Diseñar CSS"], answer: "Manipular HTML con JS" }
+            ]
+        },
+        { // Nivel 8
+            title: "Eventos",
+            lesson: [
+                { title: "Qué son los Eventos", content: `<p>Acciones que ocurren en el navegador: clicks, cambios, cargas, etc.</p>` },
+                { title: "Event Listeners", content: `<p>Funciones que responden a eventos específicos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">elemento.addEventListener("click", miFuncion);</code></pre></div>` },
+                { title: "Evento Click", content: `<p>Se dispara cuando el usuario hace clic.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">boton.addEventListener("click", function() {
+    alert("¡Clickeado!");
+});</code></pre></div>` },
+                { title: "Evento Change", content: `<p>Se dispara cuando cambia el valor de un input.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">input.addEventListener("change", function() {
+    console.log("Valor cambiado a: " + this.value);
+});</code></pre></div>` },
+                { title: "Evento Submit", content: `<p>Se dispara cuando se envía un formulario.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">formulario.addEventListener("submit", function(e) {
+    e.preventDefault(); // Previene envío por defecto
+});</code></pre></div>` },
+                { title: "Evento Load", content: `<p>Se dispara cuando la página termina de cargar.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">window.addEventListener("load", function() {
+    console.log("Página cargada");
+});</code></pre></div>` },
+                { title: "Evento Keydown/Keyup", content: `<p>Se dispara cuando se presiona/suelta una tecla.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">document.addEventListener("keydown", function(e) {
+    console.log("Tecla presionada: " + e.key);
+});</code></pre></div>` },
+                { title: "Objeto Event", content: `<p>Contiene información sobre el evento ocurrido.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">elemento.addEventListener("click", function(event) {
+    console.log("Coordenadas: " + event.clientX + ", " + event.clientY);
+});</code></pre></div>` },
+                { title: "Removiendo Event Listeners", content: `<p>Usa removeEventListener para dejar de escuchar eventos.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los eventos hacen las páginas interactivas. ¡Muestra que sabes manejarlos!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué son los eventos?", options: ["Errores de código", "Acciones del usuario", "Variables", "Funciones"], answer: "Acciones del usuario" },
+                { question: "¿Qué método escucha eventos?", options: ["addEventListener", "listenEvent", "onEvent", "eventHandler"], answer: "addEventListener" },
+                { question: "¿Qué evento se dispara al hacer clic?", options: ["change", "click", "load", "keydown"], answer: "click" },
+                { question: "¿Qué evento se dispara al cambiar input?", options: ["input", "change", "modify", "update"], answer: "change" },
+                { question: "¿Qué evento se dispara al enviar formulario?", options: ["send", "submit", "post", "form"], answer: "submit" },
+                { question: "¿Qué evento se dispara cuando carga la página?", options: ["ready", "load", "start", "init"], answer: "load" },
+                { question: "¿Qué evento se dispara al presionar tecla?", options: ["keypress", "keydown", "key", "type"], answer: "keydown" },
+                { question: "¿Qué contiene información del evento?", options: ["Event object", "Element object", "Window object", "Document object"], answer: "Event object" },
+                { question: "¿Qué método quita event listeners?", options: ["removeEventListener", "deleteEventListener", "offEvent", "stopEvent"], answer: "removeEventListener" },
+                { question: "¿Para qué sirven los eventos?", options: ["Mostrar datos", "Responder a acciones del usuario", "Crear funciones", "Definir variables"], answer: "Responder a acciones del usuario" }
+            ]
+        },
+        { // Nivel 9
+            title: "Programación Asíncrona",
+            lesson: [
+                { title: "Qué es la Asincronía", content: `<p>Ejecución no bloqueante - el código sigue ejecutándose mientras espera respuestas.</p>` },
+                { title: "Callbacks", content: `<p>Funciones que se ejecutan cuando termina una operación asíncrona.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function cargarDatos(callback) {
+    setTimeout(function() {
+        callback("Datos cargados");
+    }, 2000);
+}</code></pre></div>` },
+                { title: "Callback Hell", content: `<p>Problema cuando hay muchos callbacks anidados.</p>` },
+                { title: "Promises", content: `<p>Objetos que representan operaciones asíncronas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const promesa = new Promise(function(resolve, reject) {
+    // Operación asíncrona
+    if (exito) {
+        resolve("Éxito");
+    } else {
+        reject("Error");
+    }
+});</code></pre></div>` },
+                { title: "Then y Catch", content: `<p>Métodos para manejar el resultado de promises.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">promesa
+    .then(function(resultado) {
+        console.log(resultado);
+    })
+    .catch(function(error) {
+        console.error(error);
+    });</code></pre></div>` },
+                { title: "Async/Await", content: `<p>Sintaxis moderna para trabajar con promises.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">async function cargarDatos() {
+    try {
+        const resultado = await promesa;
+        console.log(resultado);
+    } catch (error) {
+        console.error(error);
+    }
+}</code></pre></div>` },
+                { title: "Fetch API", content: `<p>Para hacer peticiones HTTP asíncronas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">fetch("https://api.example.com/datos")
+    .then(response => response.json())
+    .then(data => console.log(data));</code></pre></div>` },
+                { title: "SetTimeout", content: `<p>Ejecuta código después de un tiempo.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">setTimeout(function() {
+    console.log("Hola después de 2 segundos");
+}, 2000);</code></pre></div>` },
+                { title: "SetInterval", content: `<p>Ejecuta código repetidamente cada intervalo.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const intervalo = setInterval(function() {
+    console.log("Cada segundo");
+}, 1000);</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>La asincronía maneja operaciones que tardan tiempo. ¡Muestra que sabes esperar!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué es la programación asíncrona?", options: ["Ejecución bloqueante", "Ejecución no bloqueante", "Ejecución inmediata", "Ejecución secuencial"], answer: "Ejecución no bloqueante" },
+                { question: "¿Qué son los callbacks?", options: ["Errores de código", "Funciones que responden a eventos", "Variables globales", "Objetos de datos"], answer: "Funciones que responden a eventos" },
+                { question: "¿Qué es una Promise?", options: ["Función síncrona", "Objeto que representa operación asíncrona", "Variable global", "Método de array"], answer: "Objeto que representa operación asíncrona" },
+                { question: "¿Qué método maneja el éxito de una Promise?", options: ["catch", "then", "finally", "resolve"], answer: "then" },
+                { question: "¿Qué método maneja el error de una Promise?", options: ["then", "catch", "finally", "reject"], answer: "catch" },
+                { question: "¿Qué palabra clave crea funciones asíncronas?", options: ["sync", "async", "await", "promise"], answer: "async" },
+                { question: "¿Qué hace await?", options: ["Espera resultado de Promise", "Crea Promise", "Maneja errores", "Ejecuta inmediatamente"], answer: "Espera resultado de Promise" },
+                { question: "¿Qué API es para peticiones HTTP?", options: ["XMLHttpRequest", "Fetch", "Ambas", "Ninguna"], answer: "Ambas" },
+                { question: "¿Qué hace setTimeout?", options: ["Ejecuta inmediatamente", "Ejecuta después de tiempo", "Repite cada intervalo", "Espera eventos"], answer: "Ejecuta después de tiempo" },
+                { question: "¿Qué hace setInterval?", options: ["Ejecuta una vez", "Ejecuta repetidamente", "Espera eventos", "Crea Promises"], answer: "Ejecuta repetidamente" }
+            ]
+        },
+        { // Nivel 10
+            title: "ES6+ Moderno",
+            lesson: [
+                { title: "Let y Const", content: `<p>Variables con scope de bloque vs var.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">let variableCambiante = "valor";
+const constante = "no cambia";</code></pre></div>` },
+{ title: "Template Literals", content: `<p>Strings con interpolación usando backticks.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const nombre = "Ana";
+console.log(\`Hola, \${nombre}!\`);</code></pre></div>` },
+                { title: "Destructuring", content: `<p>Extrae valores de arrays y objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const [primero, segundo] = array;
+const {nombre, edad} = persona;</code></pre></div>` },
+                { title: "Spread Operator", content: `<p>Expande arrays y objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const nuevoArray = [...array1, ...array2];
+const nuevoObjeto = {...objeto1, ...objeto2};</code></pre></div>` },
+                { title: "Rest Parameters", content: `<p>Recoge múltiples argumentos en un array.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function sumar(...numeros) {
+    return numeros.reduce((a, b) => a + b, 0);
+}</code></pre></div>` },
+{ title: "Default Parameters", content: `<p>Parámetros con valores por defecto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">function saludar(nombre = "Usuario") {
+    return \`Hola, \${nombre}\`;
+}</code></pre></div>` },
+                { title: "Arrow Functions", content: `<p>Funciones con sintaxis más corta.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">const sumar = (a, b) => a + b;</code></pre></div>` },
+                { title: "Classes", content: `<p>Sintaxis para programación orientada a objetos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">class Persona {
+    constructor(nombre, edad) {
+        this.nombre = nombre;
+        this.edad = edad;
+    }
+}</code></pre></div>` },
+                { title: "Modules", content: `<p>Permite dividir código en archivos separados.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-javascript">// archivo.js
+export const miFuncion = () => {};
+
+// main.js
+import { miFuncion } from "./archivo.js";</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>ES6+ hace JavaScript más moderno y poderoso. ¡Muestra que estás actualizado!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué scope tiene let?", options: ["Global", "De función", "De bloque", "De módulo"], answer: "De bloque" },
+                { question: "¿Qué scope tiene const?", options: ["Global", "De función", "De bloque", "De módulo"], answer: "De bloque" },
+                { question: "¿Qué usan los template literals?", options: ["Comillas simples", "Comillas dobles", "Backticks", "Corchetes"], answer: "Backticks" },
+                { question: "¿Qué hace el spread operator?", options: ["Une arrays", "Expande arrays", "Ordena arrays", "Filtra arrays"], answer: "Expande arrays" },
+                { question: "¿Qué hacen los rest parameters?", options: ["Recogen argumentos en array", "Expanden argumentos", "Definen parámetros", "Crean funciones"], answer: "Recogen argumentos en array" },
+                { question: "¿Qué palabra clave define clases?", options: ["function", "class", "object", "type"], answer: "class" },
+                { question: "¿Qué hace export?", options: ["Importa código", "Exporta código", "Ejecuta código", "Define código"], answer: "Exporta código" },
+                { question: "¿Qué hace import?", options: ["Exporta código", "Importa código", "Ejecuta código", "Define código"], answer: "Importa código" },
+                { question: "¿Qué es mejor que var?", options: ["let y const", "function", "array", "object"], answer: "let y const" },
+                { question: "¿Para qué sirven los módulos?", options: ["Crear variables", "Dividir código en archivos", "Crear funciones", "Definir clases"], answer: "Dividir código en archivos" }
+            ]
+        },
+        ...Array.from({ length: 10 }, (_, i) => ({
+            title: `Nivel ${i + 11} - Tema Avanzado de JavaScript`,
+            lesson: Array.from({ length: 10 }, (_, j) => ({ title: `Concepto ${j + 1} del Nivel ${i + 11}`, content: `<p>Contenido avanzado de JavaScript para el nivel ${i + 11}, punto ${j + 1}. Aquí se cubrirían temas como APIs del navegador, manejo de errores avanzado, programación orientada a objetos avanzada, testing, frameworks básicos, Node.js, bases de datos con JS, APIs REST, proyectos prácticos, etc.</p>` })),
+            quiz: Array.from({ length: 10 }, (_, j) => ({ question: `Pregunta ${j + 1} del nivel ${i + 11}?`, options: ["Opción A", "Opción B", "Opción C"], answer: "Opción A" }))
+        }))
+    ];
+
+    // --- LÓGICA DE LA APLICACIÓN ---
+    let currentLevel = 0, unlockedLevel = 1, completedLevels = [], currentLessonStep = 0, currentQuizQuestion = 0, score = 0;
+    const COURSE_ID = 'javascript';
+    const panels = { levelSelection: document.getElementById('level-selection-panel'), lesson: document.getElementById('lesson-panel'), quiz: document.getElementById('quiz-panel'), results: document.getElementById('results-panel') };
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+    function showPanel(panelName) { Object.values(panels).forEach(p => p.classList.remove('active')); panels[panelName].classList.add('active'); lucide.createIcons(); }
+    function saveProgress() { localStorage.setItem(`${COURSE_ID}_levelUnlocked`, unlockedLevel); localStorage.setItem(`${COURSE_ID}_completedLevels`, JSON.stringify(completedLevels)); }
+    function loadProgress() { const savedUnlocked = localStorage.getItem(`${COURSE_ID}_levelUnlocked`); if (savedUnlocked) unlockedLevel = parseInt(savedUnlocked, 10); const savedCompleted = localStorage.getItem(`${COURSE_ID}_completedLevels`); if (savedCompleted) completedLevels = JSON.parse(savedCompleted); }
+    function renderLevelSelection() { const levelGrid = document.getElementById('level-grid'); levelGrid.innerHTML = ''; for (let i = 1; i <= 20; i++) { const levelIndex = i - 1; const node = document.createElement('div'); node.className = 'level-node'; let status = 'locked', icon = 'lock'; if (i < unlockedLevel || completedLevels.includes(levelIndex)) { status = 'completed'; icon = 'check'; } if (i === unlockedLevel && !completedLevels.includes(levelIndex)) { status = 'unlocked'; icon = 'play'; } node.classList.add(status); node.innerHTML = `<div class="level-icon-wrapper"><i data-lucide="${icon}" class="w-8 h-8"></i></div><span class="level-number">Nivel ${i}</span>`; if (status !== 'locked') { node.onclick = () => startLevel(levelIndex); } levelGrid.appendChild(node); } lucide.createIcons(); }
+    function startLevel(levelIndex) { currentLevel = levelIndex; currentLessonStep = 0; renderLesson(); showPanel('lesson'); }
+    function renderLesson() { const levelData = courseData[currentLevel]; const stepData = levelData.lesson[currentLessonStep]; document.getElementById('lesson-title').textContent = `Nivel ${currentLevel + 1}: ${stepData.title}`; document.getElementById('lesson-content').innerHTML = stepData.content; document.getElementById('lesson-step').textContent = `${currentLessonStep + 1} / ${levelData.lesson.length}`; const progress = ((currentLessonStep + 1) / levelData.lesson.length) * 100; document.getElementById('lesson-progress').style.width = `${progress}%`; const prevBtn = document.getElementById('prev-btn'); prevBtn.disabled = currentLessonStep === 0; document.getElementById('next-btn').textContent = (currentLessonStep === levelData.lesson.length - 1) ? 'Iniciar Quiz' : 'Siguiente'; }
+    function startQuiz() {
+        currentQuizQuestion = 0;
+        score = 0;
+        renderQuizQuestion();
+        showPanel('quiz');
+        // Bloquear chat durante el quiz
+        document.getElementById('chat-modal').classList.add('hidden');
+        document.getElementById('chat-toggle-btn').style.display = 'none';
+    }
+    function renderQuizQuestion() {
+        const levelData = courseData[currentLevel];
+        const questionData = levelData.quiz[currentQuizQuestion];
+        document.getElementById('quiz-level-title').textContent = `Quiz - Nivel ${currentLevel + 1}`;
+        document.getElementById('quiz-progress').textContent = `${currentQuizQuestion + 1}/${levelData.quiz.length}`;
+        document.getElementById('quiz-question').textContent = questionData.question;
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        // Crear letras fijas en orden a, b, c, d
+        const letters = ['a', 'b', 'c', 'd'];
+
+        // Barajar las opciones antes de asignarlas a las letras
+        const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+        // Crear opciones con letras fijas pero contenido aleatorio
+        letters.forEach((letter, index) => {
+            const optionButton = document.createElement('button');
+            optionButton.textContent = `${letter}) ${shuffledOptions[index]}`;
+            optionButton.className = 'quiz-option p-4 rounded-lg text-left';
+            optionButton.dataset.answer = shuffledOptions[index];
+            optionButton.onclick = () => checkAnswer(optionButton, shuffledOptions[index], questionData.answer);
+            optionsContainer.appendChild(optionButton);
+        });
+    }
+    function checkAnswer(button, selectedAnswer, correctAnswer) { const options = document.querySelectorAll('.quiz-option'); options.forEach(opt => { opt.classList.add('disabled'); if (opt.textContent.includes(correctAnswer)) { opt.classList.add('correct'); } else if (opt.textContent.includes(selectedAnswer)) { opt.classList.add('incorrect'); } }); if (selectedAnswer === correctAnswer) score++; setTimeout(() => { currentQuizQuestion++; if (currentQuizQuestion < courseData[currentLevel].quiz.length) { renderQuizQuestion(); } else { showResults(); } }, 1500); }
+    function showResults() {
+        const passed = score >= (courseData[currentLevel].quiz.length * 0.7);
+        const resultsIcon = document.getElementById('results-icon');
+        document.getElementById('results-title').textContent = passed ? '¡Felicidades!' : 'Sigue Intentando';
+        resultsIcon.setAttribute('data-lucide', passed ? 'award' : 'repeat');
+        resultsIcon.style.color = passed ? 'var(--green)' : 'var(--yellow)';
+        document.getElementById('results-score').textContent = `Tu puntuación: ${score} / ${courseData[currentLevel].quiz.length}`;
+        document.getElementById('results-message').textContent = passed ? '¡Has desbloqueado el siguiente nivel!' : `Necesitas al menos ${Math.ceil(courseData[currentLevel].quiz.length * 0.7)} respuestas correctas. ¡No te rindas!`;
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        if (passed) {
+            if (!completedLevels.includes(currentLevel)) {
+                completedLevels.push(currentLevel);
+            }
+            if (unlockedLevel <= currentLevel + 1) {
+                unlockedLevel = currentLevel + 2;
+            }
+            saveProgress();
+            nextLevelBtn.classList.remove('hidden');
+        } else {
+            nextLevelBtn.classList.add('hidden');
+        }
+        showPanel('results');
+        // Desbloquear chat después del quiz
+        document.getElementById('chat-toggle-btn').style.display = 'block';
+    }
+    document.getElementById('next-btn').addEventListener('click', () => { if (currentLessonStep < courseData[currentLevel].lesson.length - 1) { currentLessonStep++; renderLesson(); } else { startQuiz(); } });
+    document.getElementById('prev-btn').addEventListener('click', () => { if (currentLessonStep > 0) { currentLessonStep--; renderLesson(); } });
+    document.getElementById('close-lesson-btn').addEventListener('click', () => { renderLevelSelection(); showPanel('levelSelection'); });
+    document.getElementById('retry-lesson-btn').addEventListener('click', () => startLevel(currentLevel));
+    document.getElementById('next-level-btn').addEventListener('click', () => { if (currentLevel + 1 < courseData.length) { startLevel(currentLevel + 1); } else { renderLevelSelection(); showPanel('levelSelection'); } });
+    document.addEventListener('DOMContentLoaded', () => { loadProgress(); renderLevelSelection(); showPanel('levelSelection'); });
+
+    // --- LÓGICA DEL CHATBOT DE LA IA ---
+
+    const apiKey = "AIzaSyBxHIS5VwYBP6lmS50EExba18FLrfklgaU"; // API Key is provided by the environment
+    const model = 'gemini-2.5-flash-preview-09-2025';
+    const chatModal = document.getElementById('chat-modal');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const chatSendBtn = document.getElementById('chat-send-btn');
+    const chatLoading = document.getElementById('chat-loading');
+
+    // System instruction que define la personalidad y las restricciones
+    const systemInstruction = `Eres un Asistente de Código amable y conciso, especializado en JavaScript. Tu respuesta debe tener un tono amable, ser breve y utilizar un 20% de terminología técnica apropiada (como 'función', 'variable', 'array', 'objeto', 'DOM', 'evento').
+
+REGLA CRÍTICA: Debes responder a las preguntas usando EXCLUSIVAMENTE la información que se te proporciona en el 'CONTEXTO DEL CURSO' a continuación.
+
+Si la pregunta NO tiene relación con JavaScript, las lecciones, los niveles, o la estructura del curso proporcionada en el contexto, debes responder amablemente que tu función se limita a ayudar con el contenido de la academia, por ejemplo: "Mi función es asistir con las lecciones de JavaScript. ¿Podrías preguntar algo sobre las funciones o la estructura del curso?"
+`;
+
+    function getCourseContext() {
+        // Codifica el objeto completo del curso en una cadena JSON para dar contexto a la IA
+        return JSON.stringify(courseData, null, 2);
+    }
+
+    // Maneja la interfaz de usuario para el envío de mensajes
+    chatSendBtn.addEventListener('click', handleChatSubmit);
+
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+        chatModal.classList.toggle('hidden');
+        lucide.createIcons();
+    });
+
+    document.getElementById('chat-close-btn').addEventListener('click', () => {
+        chatModal.classList.add('hidden');
+    });
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !chatModal.classList.contains('hidden')) {
+            chatModal.classList.add('hidden');
+        }
+    });
+
+    function handleChatSubmit() {
+        const userQuery = chatInput.value.trim();
+        if (!userQuery) return;
+
+        // Mostrar el mensaje del usuario
+        appendMessage(userQuery, 'user');
+        chatInput.value = '';
+
+        // Desactivar entrada y mostrar carga
+        chatSendBtn.disabled = true;
+        chatInput.disabled = true;
+        chatLoading.classList.remove('hidden');
+
+        // Generar respuesta de la IA
+        generateAIResponse(userQuery);
+    }
+
+    function appendMessage(text, sender) {
+        const messageContainer = document.createElement('div');
+        messageContainer.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = `chat-message-bubble ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+
+        // Uso de innerText en lugar de innerHTML para prevenir XSS y asegurar texto plano
+        messageBubble.innerText = text;
+
+        messageContainer.appendChild(messageBubble);
+        chatMessages.appendChild(messageContainer);
+
+        // Desplazarse hacia abajo para ver el mensaje más reciente
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function callGeminiApi(prompt, retries = 0) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const courseContext = getCourseContext();
+
+        // Combina el contexto y la pregunta para la IA
+        const queryWithContext = `CONTEXTO DEL CURSO:\n---\n${courseContext}\n---\n\nPREGUNTA DEL USUARIO: ${prompt}`;
+
+        const payload = {
+            contents: [{ parts: [{ text: queryWithContext }] }],
+            systemInstruction: {
+                parts: [{ text: systemInstruction }]
+            }
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                if (response.status === 429 && retries < 3) {
+                    const delay = Math.pow(2, retries) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGeminiApi(prompt, retries + 1); // Retry with exponential backoff
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Disculpa, no pude generar una respuesta. Por favor, inténtalo de nuevo.";
+            return text;
+
+        } catch (error) {
+            console.error('Error al llamar a la API de Gemini:', error);
+            return "Lo siento, hubo un problema de conexión con el Asistente de Código. Por favor, revisa tu conexión o intenta más tarde.";
+        }
+    }
+
+    async function generateAIResponse(userQuery) {
+        const aiResponse = await callGeminiApi(userQuery);
+
+        // Restaurar UI
+        chatSendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatLoading.classList.add('hidden');
+
+        appendMessage(aiResponse, 'ai');
+    }
+
+    // --- LÓGICA DE TEMA (Día/Noche) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('#theme-toggle i');
+
+    function updateTheme(theme) {
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        localStorage.setItem('theme', theme);
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    // Inicialización de la aplicación
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        renderLevelSelection();
+        showPanel('levelSelection');
+
+        // Carga el tema guardado
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        updateTheme(savedTheme);
+
+        // Inicializar iconos de lucide para el botón del chat y tema
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+    </script>
+
+    <!-- Prism.js core and languages -->
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+</body>
+</html>
+

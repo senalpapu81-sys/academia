@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Lingua - Aprende Programación</title>
+    <!-- Tailwind CSS para un diseño responsivo y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para iconos limpios y modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Awesome para íconos de lenguajes (HTML, CSS, JS, etc.) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<style>
+    /* VARIABLES DE TEMA TOKYO NIGHT */
+    :root {
+        --background: #1a1b26;
+        --foreground: #a9b1d6;
+        --card-background: #24283b;
+        --border: #414868;
+        --accent: #7aa2f7; /* Azul Principal */
+        --accent-dark: #5a7edb;
+        --green: #9ece6a; /* Éxito */
+        --yellow: #e0af68; /* Advertencia */
+        --red: #f7768e; /* Error */
+        --font-sans: 'Inter', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+        color: var(--foreground);
+        font-family: var(--font-sans);
+        margin: 0;
+        padding: 0;
+        position: relative;
+        overflow-x: hidden;
+        min-height: 100vh;
+        background-color: var(--background); /* Asegura el color base */
+    }
+
+    /* --- FONDO ANIMADO (NO MODIFICADO POR REGLA) --- */
+    .background-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        transition: opacity 0.5s ease;
+    }
+
+    .background-day, .background-night {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 1s ease;
+    }
+
+    .background-day {
+        background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+    }
+
+    .background-night {
+        background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+    }
+
+    /* La clase 'dark' en <html> activa el fondo nocturno */
+    .dark .background-night {
+        opacity: 1;
+    }
+
+    /* Si se quita 'dark', se activa el fondo diurno */
+    :not(.dark) .background-day {
+        opacity: 1;
+    }
+
+    /* --- CONTENEDOR PRINCIPAL MEJORADO --- */
+    .content-box {
+        background-color: rgba(36, 40, 59, 0.85); /* Semi-transparente para ver el fondo */
+        border: 1px solid var(--border);
+        border-radius: 20px; /* Bordes más redondeados */
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px); /* Efecto cristal */
+        margin: 2rem auto; /* Centrado y margen en PC */
+        max-width: 90%; /* Adaptable en móvil */
+        min-height: calc(100vh - 4rem); /* Ocupa casi toda la altura */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start; /* Alineación superior para buen scroll */
+        position: relative;
+    }
+
+    @media (min-width: 768px) {
+        .content-box {
+            max-width: 1100px;
+            min-height: 90vh;
+        }
+    }
+
+    /* --- ESTILOS DE PANELES Y TARJETAS --- */
+    .panel {
+        display: none; /* Ocultos por defecto */
+        width: 100%;
+        padding: 1rem 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center; /* Centrar contenido verticalmente */
+        text-align: center;
+        flex-grow: 1; 
+    }
+    .panel.active {
+        display: flex; /* Mostrar panel activo */
+    }
+
+    .main-title {
+        font-size: 3rem; 
+        font-weight: 800;
+        color: var(--accent);
+        text-shadow: 0 0 10px var(--accent);
+        margin-bottom: 0.5rem;
+    }
+    .main-subtitle {
+        font-size: 1.25rem;
+        color: var(--foreground);
+        max-width: 600px;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .main-title { font-size: 4rem; }
+    }
+
+    .course-card-link { text-decoration: none; }
+
+    .course-card {
+        background-color: var(--card-background);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        text-align: center;
+        height: 100%; 
+    }
+
+    .course-card:hover {
+        transform: scale(1.05); 
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        border-color: var(--accent);
+    }
+    
+    .course-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .course-title { font-size: 1.25rem; font-weight: 600; color: var(--foreground); }
+    .course-description { font-size: 0.9rem; color: #a9b1d6; opacity: 0.8; }
+
+
+    /* Grid responsivo para las tarjetas */
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+        gap: 1.5rem;
+        width: 100%;
+        max-width: 1000px;
+        margin-top: 2rem;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+        background-color: var(--accent);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-action:hover:not(:disabled) {
+        background-color: var(--accent-dark);
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background-color: var(--card-background);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+    }
+     .btn-secondary:hover:not(:disabled) {
+        background-color: var(--border);
+    }
+    
+    /* Estilos para el Quiz */
+    .quiz-option {
+        background-color: var(--card-background);
+        border: 1px solid var(--border);
+        padding: 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .quiz-option:hover {
+        border-color: var(--accent);
+        background-color: #2e334f;
+    }
+    .quiz-option.selected {
+        border-color: var(--accent);
+        background-color: #3b4261;
+        font-weight: bold;
+    }
+
+    :root {
+        --code-background: #1e1e2e;
+        --code-foreground: #c0caf5;
+        --code-comment: #565f89;
+        --code-tag: #f7768e;
+        --code-attribute: #ff9e64;
+        --code-string: #9ece6a;
+        --code-keyword: #bb9af7;
+        --code-number: #ff9e64;
+        --code-punctuation: #c0caf5;
+    }
+
+    .code-block .language-html .token.comment,
+    .code-block .language-html .token.prolog,
+    .code-block .language-html .token.doctype,
+    .code-block .language-html .token.cdata {
+        color: var(--code-comment);
+    }
+
+    .code-block .language-html .token.punctuation {
+        color: var(--code-punctuation);
+    }
+
+    .code-block .language-html .token.tag {
+        color: var(--code-tag);
+    }
+
+    .code-block .language-html .token.attr-name {
+        color: var(--code-attribute);
+    }
+
+    .code-block .language-html .token.attr-value {
+        color: var(--code-string);
+    }
+
+    .code-block .language-html .token.string {
+        color: var(--code-string);
+    }
+
+    .code-block .language-html .token.entity {
+        color: var(--code-keyword);
+        cursor: help;
+    }
+</style>
+
+<body>
+    <!-- Capas de Fondo -->
+    <div class="background-container">
+        <div class="background-day"></div>
+        <div class="background-night"></div>
+    </div>
+
+    <!-- Contenedor de la Aplicación -->
+    <div class="content-box">
+        
+        <!-- Botón de Tema (Sol/Luna) -->
+        <button id="theme-toggle" class="absolute top-5 right-5 p-2 rounded-full transition-colors z-10"
+                style="background-color: var(--card-background); border: 1px solid var(--border); color: var(--foreground);"
+                onmouseover="this.style.backgroundColor='var(--border)'"
+                onmouseout="this.style.backgroundColor='var(--card-background)'">
+            <i id="theme-icon" data-lucide="sun" class="w-6 h-6"></i>
+        </button>
+
+        <!-- Panel de Selección de Curso -->
+        <div id="course-selection-panel" class="panel active">
+            <h1 id="course-selection-title" class="main-title mt-8">Elige tu Aventura</h1>
+            <p id="course-selection-subtitle" class="main-subtitle">Cada lenguaje te abre un nuevo mundo de posibilidades.</p>
+            <div id="course-grid" class="course-grid">
+                <!-- Las tarjetas se generan dinámicamente con JS -->
+            </div>
+        </div>
+
+        <!-- Modal de Alerta -->
+        <div id="custom-alert" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="p-6 rounded-xl text-center shadow-2xl max-w-sm" style="background-color: var(--card-background); border: 2px solid var(--accent);">
+                <i id="alert-icon" data-lucide="award" class="w-16 h-16 mx-auto mb-4 text-green-400"></i>
+                <h2 id="alert-title" class="text-2xl font-bold mb-2"></h2>
+                <p id="alert-message" class="text-white text-lg mb-6"></p>
+                <button id="alert-close-button" class="btn-action">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-auto pt-6 text-sm text-center opacity-60">
+            <span id="current-year"></span> Code Lingua. Todos los derechos reservados.
+        </footer>
+    </div>
+
+    <!-- Application Logic -->
+    <script type="module">
+        // --- LÓGICA DE TEMA (Día/Noche) ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function updateTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            themeIcon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+            localStorage.setItem('theme', theme);
+            lucide.createIcons();
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            updateTheme(isDark ? 'light' : 'dark');
+        });
+
+        // --- DATOS ---
+        const courses = {
+            html: { name: "HTML", desc: "Aprende la estructura de la web", icon: "fab fa-html5", color: "#e34c26", url: "html_course.html" },
+            css: { name: "CSS", desc: "Da estilo a tus páginas web", icon: "fab fa-css3-alt", color: "#563d7c", url: "css_course.html" },
+            js: { name: "JavaScript", desc: "Añade interactividad", icon: "fab fa-js-square", color: "#f7df1e", url: "javascript_course.html" },
+            python: { name: "Python", desc: "Aprende Python, un lenguaje versátil", icon: "fab fa-python", color: "#3776ab", url: "python_course.html" },
+            ruby: { name: "Ruby", desc: "La elegancia de la programación", icon: "fas fa-gem", color: "#cc342d", url: "ruby_course.html" },
+            database: { name: "Bases de Datos", desc: "Aprende a gestionar datos", icon: "fas fa-database", color: "#336791", url: "database_course.html" }
+        };
+
+        // --- LÓGICA DE LA APLICACIÓN ---
+        function alertCustom(title, message, icon = 'award', iconColor = 'var(--green)') {
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-message').textContent = message;
+            document.getElementById('alert-icon').setAttribute('data-lucide', icon);
+            document.getElementById('alert-icon').style.color = iconColor;
+            document.getElementById('custom-alert').classList.remove('hidden');
+            document.getElementById('custom-alert').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAlert() {
+            document.getElementById('custom-alert').classList.remove('flex');
+            document.getElementById('custom-alert').classList.add('hidden');
+        }
+
+        function renderCourseCards(courseKeys) {
+            const grid = document.getElementById('course-grid');
+            grid.innerHTML = '';
+            courseKeys.forEach(key => {
+                const course = courses[key];
+                grid.innerHTML += `
+                    <a href="${course.url}" class="course-card-link">
+                        <div class="course-card">
+                            <i class="${course.icon} course-icon" style="color: ${course.color};"></i>
+                            <h3 class="course-title">${course.name}</h3>
+                            <p class="course-description">${course.desc}</p>
+                        </div>
+                    </a>`;
+            });
+        }
+
+        function setupExperiencedView() {
+            document.getElementById('course-selection-title').textContent = "Elige tu Aventura";
+            document.getElementById('course-selection-subtitle').textContent = "Cada lenguaje te abre un nuevo mundo de posibilidades.";
+            renderCourseCards(Object.keys(courses));
+        }
+        
+        // --- Inicialización ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Carga el tema guardado
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            updateTheme(savedTheme);
+
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            document.getElementById('alert-close-button').addEventListener('click', closeAlert);
+            
+            setupExperiencedView();
+            
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

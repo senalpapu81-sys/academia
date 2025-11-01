@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Python - Code Lingua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+     :root {
+         --background: #1a1b26;
+         --foreground: #a9b1d6;
+         --card-background: #24283b;
+         --border: #414868;
+         --accent: #7aa2f7;
+         --accent-dark: #5a7edb;
+         --green: #9ece6a;
+         --yellow: #e0af68;
+         --red: #f7768e;
+         --font-sans: 'Inter', sans-serif;
+         --font-mono: 'JetBrains Mono', monospace;
+     }
+
+     body {
+         color: var(--foreground);
+         font-family: var(--font-sans);
+         margin: 0;
+         padding: 0;
+         position: relative;
+         overflow-x: hidden;
+     }
+
+     /* Fondo animado */
+     .background-container {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         z-index: -1;
+         transition: opacity 0.5s ease;
+     }
+
+     .background-day, .background-night {
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-size: cover;
+         background-position: center;
+         opacity: 0;
+         transition: opacity 1s ease;
+     }
+
+     .background-day {
+         background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+     }
+
+     .background-night {
+         background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+     }
+
+     .dark .background-night {
+         opacity: 1;
+     }
+
+     .background-day {
+         opacity: 1;
+     }
+
+     .content-box {
+         background-color: rgba(36, 40, 59, 0.85);
+         border: 1px solid var(--border);
+         border-radius: 15px;
+         padding: 2rem;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+         backdrop-filter: blur(10px);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: calc(100vh - 4rem);
+         margin: 2rem;
+     }
+
+     /* Index Page Styles */
+     .main-container {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         min-height: calc(100vh - 4rem);
+         text-align: center;
+     }
+
+     .main-title {
+         font-size: 5rem;
+         font-weight: bold;
+         color: var(--accent);
+         text-shadow: 0 0 15px var(--accent);
+         margin-bottom: 1rem;
+     }
+
+     .main-subtitle {
+         font-size: 1.5rem;
+         margin-bottom: 3rem;
+         max-width: 600px;
+     }
+
+     .course-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+         gap: 2.5rem;
+         width: 100%;
+         max-width: 1400px;
+         padding: 2rem 0;
+         justify-items: center;
+     }
+
+     .course-card-link {
+         text-decoration: none;
+     }
+
+     .course-card {
+         background: linear-gradient(135deg, var(--card-background) 0%, rgba(65, 72, 104, 0.5) 100%);
+         border: 1px solid var(--border);
+         border-radius: 20px;
+         padding: 2.5rem;
+         transition: all 0.4s ease;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         gap: 1.5rem;
+         position: relative;
+         overflow: hidden;
+     }
+
+     .course-card::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(158, 206, 106, 0.1) 100%);
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         border-radius: 20px;
+     }
+
+     .course-card:hover {
+         transform: translateY(-15px) scale(1.05);
+         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(122, 162, 247, 0.3);
+         border-color: var(--accent);
+     }
+
+     .course-card:hover::before {
+         opacity: 1;
+     }
+
+     .course-icon {
+         font-size: 4rem;
+         color: var(--accent);
+         transition: transform 0.3s ease, color 0.3s ease;
+         z-index: 1;
+     }
+
+     .course-card:hover .course-icon {
+         transform: scale(1.1);
+         color: var(--yellow);
+     }
+
+     .course-title {
+         font-size: 1.5rem;
+         font-weight: 600;
+         color: var(--foreground);
+         z-index: 1;
+         transition: color 0.3s ease;
+     }
+
+     .course-card:hover .course-title {
+         color: var(--yellow);
+     }
+
+     .course-description {
+         color: var(--foreground);
+         opacity: 0.7;
+         z-index: 1;
+         transition: opacity 0.3s ease;
+     }
+
+     .course-card:hover .course-description {
+         opacity: 1;
+     }
+
+     /* Course Page Styles */
+     .panel {
+         display: none;
+         animation: fadeIn 0.5s ease;
+         width: 100%;
+     }
+
+     .panel.active {
+         display: flex;
+     }
+
+     @keyframes fadeIn {
+         from {
+             opacity: 0;
+             transform: scale(0.98);
+         }
+         to {
+             opacity: 1;
+             transform: scale(1);
+         }
+     }
+
+     .code-block {
+         background-color: #1e1e2e;
+         border: 1px solid var(--border);
+         color: #c0caf5;
+         font-family: var(--font-mono);
+         border-radius: 8px;
+         margin-top: 1rem;
+     }
+
+     .code-block-header {
+         background-color: var(--border);
+         padding: 0.5rem 1rem;
+         display: flex;
+         align-items: center;
+         gap: 0.5rem;
+     }
+
+     .code-block-header span {
+         width: 12px;
+         height: 12px;
+         border-radius: 50%;
+     }
+
+     .code-block-header .bg-red-500 { background-color: var(--red); }
+     .code-block-header .bg-yellow-500 { background-color: var(--yellow); }
+     .code-block-header .bg-green-500 { background-color: var(--green); }
+
+     pre {
+         margin: 0;
+         padding: 1rem;
+         white-space: pre-wrap;
+         word-wrap: break-word;
+     }
+
+     .code-block .language-html .tag,
+     .code-block .language-css .at-rule,
+     .code-block .language-javascript .keyword {
+         color: var(--accent);
+     }
+
+     .code-block .language-html .string,
+     .code-block .language-css .string,
+     .code-block .language-javascript .string {
+         color: var(--green);
+     }
+
+     .code-block .language-css .property,
+     .code-block .language-javascript .property {
+         color: var(--yellow);
+     }
+
+     .code-block .language-html .comment,
+     .code-block .language-css .comment,
+     .code-block .language-javascript .comment {
+         color: #5c6370;
+     }
+
+     .btn-primary {
+         background-color: var(--accent);
+         color: white;
+         padding: 0.75rem 1.5rem;
+         border-radius: 8px;
+         font-weight: 600;
+         border: none;
+         cursor: pointer;
+         transition: background-color 0.2s;
+     }
+
+     .btn-primary:hover {
+         background-color: var(--accent-dark);
+     }
+
+     .btn-primary:disabled {
+         opacity: 0.5;
+         cursor: not-allowed;
+     }
+
+     .quiz-option {
+         border: 2px solid var(--border);
+         background-color: transparent;
+         color: var(--foreground);
+         padding: 1rem;
+         border-radius: 8px;
+         cursor: pointer;
+         transition: all 0.2s;
+         text-align: left;
+         width: 100%;
+         user-select: none;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         -ms-user-select: none;
+     }
+
+     .quiz-option:hover:not(.disabled) {
+         border-color: var(--accent);
+         background-color: rgba(122, 162, 247, 0.1);
+     }
+
+     .quiz-option.correct {
+         border-color: var(--green);
+         background-color: rgba(158, 206, 106, 0.1);
+         color: var(--green);
+     }
+
+     .quiz-option.incorrect {
+         border-color: var(--red);
+         background-color: rgba(247, 118, 142, 0.1);
+         color: var(--red);
+     }
+
+     .quiz-option.disabled {
+         pointer-events: none;
+         opacity: 0.7;
+     }
+
+     .level-node {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         cursor: pointer;
+     }
+
+     .level-icon-wrapper {
+         width: 64px;
+         height: 64px;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         border: 3px solid;
+         transition: all 0.3s ease;
+     }
+
+     .level-number {
+         margin-top: 8px;
+         font-weight: 600;
+         font-size: 0.9rem;
+     }
+
+     .level-node.locked .level-icon-wrapper {
+         border-color: var(--border);
+         color: var(--border);
+         background-color: transparent;
+     }
+
+     .level-node.unlocked .level-icon-wrapper {
+         border-color: var(--accent);
+         color: var(--accent);
+     }
+
+     .level-node.unlocked:hover .level-icon-wrapper {
+         background-color: var(--accent);
+         color: var(--card-background);
+         transform: scale(1.1);
+     }
+
+     .level-node.completed .level-icon-wrapper {
+         border-color: var(--green);
+         background-color: var(--green);
+         color: var(--card-background);
+     }
+
+     #level-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+         gap: 32px 16px;
+         width: 100%;
+         max-width: 60rem;
+         margin: 0 auto;
+     }
+
+     .progress-bar-bg {
+         background-color: var(--border);
+         border-radius: 9999px;
+         height: 0.625rem;
+     }
+
+     .progress-bar-fill {
+         background-color: var(--accent);
+         height: 0.625rem;
+         border-radius: 9999px;
+     }
+
+     .hidden {
+         display: none;
+     }
+
+     /* Estilos para el contenido de la lección */
+     .lesson-content h3 {
+         color: var(--accent);
+         margin-top: 1.5rem;
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content ul, .lesson-content ol {
+         margin-left: 1.5rem;
+         margin-bottom: 1rem;
+     }
+
+     .lesson-content li {
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content code {
+         background-color: rgba(122, 162, 247, 0.1);
+         color: var(--accent);
+         padding: 0.2rem 0.4rem;
+         border-radius: 4px;
+         font-family: var(--font-mono);
+         font-size: 0.9em;
+     }
+
+     .lesson-content strong {
+         color: var(--yellow);
+     }
+
+     .lesson-content p {
+         margin-bottom: 1rem;
+         line-height: 1.6;
+     }
+
+     /* Chat Styles */
+     #chat-toggle-btn {
+         background-color: var(--yellow) !important;
+         color: var(--card-background) !important;
+         border: none !important;
+         box-shadow: 0 4px 12px rgba(224, 175, 104, 0.3) !important;
+     }
+
+     #chat-toggle-btn:hover {
+         background-color: var(--accent) !important;
+         transform: scale(1.1) !important;
+         box-shadow: 0 6px 16px rgba(224, 175, 104, 0.4) !important;
+     }
+
+     #chat-modal {
+         background-color: var(--card-background) !important;
+         border: 1px solid var(--border) !important;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+     }
+
+     #chat-messages {
+         scrollbar-width: thin;
+         scrollbar-color: var(--border) transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar {
+         width: 6px;
+     }
+
+     #chat-messages::-webkit-scrollbar-track {
+         background: transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb {
+         background-color: var(--border);
+         border-radius: 3px;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb:hover {
+         background-color: var(--accent);
+     }
+
+     #chat-input {
+         background-color: var(--background) !important;
+         border: 1px solid var(--border) !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-input:focus {
+         outline: none !important;
+         border-color: var(--accent) !important;
+         box-shadow: 0 0 0 2px rgba(122, 162, 247, 0.2) !important;
+     }
+
+     #chat-send-btn {
+         background-color: var(--accent) !important;
+         border: none !important;
+     }
+
+     #chat-send-btn:hover:not(:disabled) {
+         background-color: var(--accent-dark) !important;
+     }
+
+     #chat-loading {
+         color: var(--yellow) !important;
+     }
+
+     .chat-message-bubble {
+         max-width: 85% !important;
+         padding: 0.75rem !important;
+         border-radius: 12px !important;
+         font-size: 0.875rem !important;
+         line-height: 1.4 !important;
+         word-wrap: break-word !important;
+     }
+
+     .user-message {
+         background-color: var(--accent) !important;
+         color: white !important;
+         margin-left: auto !important;
+     }
+
+     .ai-message {
+         background-color: var(--border) !important;
+         color: var(--foreground) !important;
+         margin-right: auto !important;
+     }
+
+     /* Responsive Chat */
+     @media (max-width: 640px) {
+         #chat-modal {
+             width: 95% !important;
+             height: 400px !important;
+             bottom: 80px !important;
+             right: 2.5% !important;
+             left: 2.5% !important;
+         }
+
+         .chat-message-bubble {
+             max-width: 90% !important;
+             font-size: 0.8rem !important;
+         }
+     }
+
+     @media (min-width: 641px) {
+         #chat-modal {
+             width: 320px !important;
+             height: 450px !important;
+             bottom: 80px !important;
+             right: 24px !important;
+         }
+     }
+
+     /* Asegurar que el modal se oculte correctamente */
+     #chat-modal.hidden {
+         display: none !important;
+     }
+
+     /* Mejorar la funcionalidad del botón de cierre */
+     #chat-close-btn {
+         cursor: pointer !important;
+         padding: 8px !important;
+         border-radius: 6px !important;
+         transition: all 0.2s ease !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-close-btn:hover {
+         background-color: rgba(255, 255, 255, 0.1) !important;
+         transform: scale(1.1) !important;
+     }
+
+     /* Header del chat mejorado */
+     #chat-modal header {
+         background-color: rgba(26, 27, 38, 0.9) !important;
+         backdrop-filter: blur(10px) !important;
+     }
+
+    /* Prism.js Tokyo Night inspired theme */
+    /* Base from Prism default, colors adapted to Tokyo Night */
+    code[class*="language-"], pre[class*="language-"] {
+        color: #c0caf5;
+        background: #1a1b26;
+        text-shadow: none;
+        font-family: "JetBrains Mono", Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        direction: ltr;
+        text-align: left;
+        white-space: pre;
+        word-spacing: normal;
+        word-break: normal;
+        tab-size: 2;
+        hyphens: none;
+    }
+
+    pre[class*="language-"] {
+        padding: 1rem;
+        margin: 0;
+        overflow: auto;
+        border-radius: 10px;
+        border: 1px solid #414868;
+        background: #1e1e2e;
+    }
+
+    :not(pre) > code[class*="language-"] {
+        padding: .15rem .35rem;
+        border-radius: .35rem;
+        background: rgba(122,162,247,.12);
+        color: #7aa2f7;
+        border: 1px solid #414868;
+    }
+
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+        color: #565f89;
+    }
+
+    .token.punctuation { color: #c0caf5; }
+
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted {
+        color: #ff9e64;
+    }
+
+    .token.selector,
+    .token.attr-name,
+    .token.string,
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+        color: #9ece6a;
+    }
+
+    .token.operator,
+    .token.entity,
+    .token.url,
+    .language-css .token.string,
+    .style .token.string {
+        color: #c0caf5;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword { color: #bb9af7; }
+
+    .token.function,
+    .token.class-name { color: #7aa2f7; }
+
+    .token.regex,
+    .token.important,
+    .token.variable { color: #e0af68; }
+
+    .token.bold { font-weight: bold; }
+    .token.italic { font-style: italic; }
+
+    .token.entity { cursor: help; }
+
+    /***** Line numbers plugin *****/
+    pre.line-numbers {
+        position: relative;
+        padding-left: 3.2em;
+        counter-reset: linenumber;
+    }
+    pre.line-numbers > code { position: relative; }
+
+    .line-numbers .line-numbers-rows {
+        position: absolute;
+        pointer-events: none;
+        top: 0; left: 0;
+        width: 3em;
+        border-right: 1px solid #2b3050;
+        background: #1a1b26;
+        user-select: none;
+    }
+
+    .line-numbers-rows > span {
+        display: block;
+        counter-increment: linenumber;
+    }
+
+    .line-numbers-rows > span:before {
+        content: counter(linenumber);
+        display: block;
+        padding: 0 .8em 0 .6em;
+        color: #565f89;
+        text-align: right;
+    }
+
+    /***** Toolbar plugin *****/
+    .prism-toolbar {
+        position: absolute;
+        top: .4rem;
+        right: .4rem;
+    }
+    .prism-toolbar button, .prism-toolbar span {
+        background: #24283b;
+        color: #a9b1d6;
+        border: 1px solid #414868;
+        border-radius: 6px;
+        padding: .25rem .5rem;
+        font-size: .75rem;
+    }
+    .prism-toolbar button:hover { background: #2b3050; }
+    </style>
+</head>
+<body>
+    <div class="background-container">
+    <div class="background-day"></div>
+    <div class="background-night"></div>
+</div>
+
+<div class="content-box">
+    <!-- Panel de Selección de Nivel -->
+    <div id="level-selection-panel" class="panel active flex-col items-center justify-center p-4 relative">
+        <button id="theme-toggle" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-700 transition-colors">
+            <i data-lucide="sun" class="w-6 h-6"></i>
+        </button>
+        <h1 class="text-4xl font-bold mb-2" style="color: var(--accent);">Curso de Python</h1>
+        <p class="mb-8">Aprende Python, uno de los lenguajes de programación más populares y versátiles.</p>
+        <div id="level-grid"></div>
+        <a href="index.html" class="mt-8 text-sm hover:underline" style="color: var(--accent);">Volver al Menú Principal</a>
+    </div>
+
+    <!-- Panel de Lección -->
+    <div id="lesson-panel" class="panel flex-col p-4 md:p-8">
+        <div class="flex-grow w-full max-w-4xl mx-auto flex flex-col">
+            <header class="flex items-center justify-between mb-4">
+                <h2 id="lesson-title" class="text-2xl md:text-3xl font-bold"></h2>
+                <button id="close-lesson-btn" class="p-2 rounded-full hover:bg-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </header>
+            <div class="w-full progress-bar-bg rounded-full h-2.5 mb-6">
+                <div id="lesson-progress" class="progress-bar-fill h-2.5 rounded-full" style="width: 10%;"></div>
+            </div>
+            <div id="lesson-content" class="flex-grow prose prose-invert max-w-none prose-p:text-lg prose-headings:text-white prose-strong:text-white overflow-y-auto"></div>
+            <script>
+              // Re-highlight when lesson content changes
+              const observer = new MutationObserver(() => {
+                requestAnimationFrame(() => Prism.highlightAll());
+              });
+              observer.observe(document, { subtree: true, childList: true });
+            </script>
+            <footer class="flex justify-between items-center mt-6">
+                <button id="prev-btn" class="btn-primary" disabled>Anterior</button>
+                <span id="lesson-step" class="font-mono">1 / 10</span>
+                <button id="next-btn" class="btn-primary">Siguiente</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Panel de Quiz -->
+    <div id="quiz-panel" class="panel flex-col items-center justify-center p-4">
+        <div class="w-full max-w-2xl">
+            <header class="flex justify-between items-center mb-6">
+                <h2 id="quiz-level-title" class="text-2xl font-bold">Quiz - Nivel 1</h2>
+                <span id="quiz-progress" class="font-mono text-lg">1/10</span>
+            </header>
+            <p id="quiz-question" class="text-xl md:text-2xl text-center mb-8"></p>
+            <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- Panel de Resultados -->
+    <div id="results-panel" class="panel flex-col items-center justify-center text-center p-4">
+        <i id="results-icon" class="w-24 h-24 mb-6"></i>
+        <h2 id="results-title" class="text-4xl font-bold mb-4"></h2>
+        <p id="results-score" class="text-2xl mb-2"></p>
+        <p id="results-message" class="mb-8"></p>
+        <div class="flex gap-4">
+            <button id="retry-lesson-btn" class="btn-primary">Repetir Lección</button>
+            <button id="next-level-btn" class="btn-primary hidden">Siguiente Nivel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Chat Button -->
+<button id="chat-toggle-btn" class="fixed bottom-6 right-6 p-4 rounded-full shadow-xl z-50 transition-all duration-300 transform hover:scale-110" style="background-color: var(--yellow); color: var(--card-background);">
+    <i data-lucide="message-square" class="w-7 h-7"></i>
+</button>
+
+<!-- Chat Modal -->
+<div id="chat-modal" class="fixed bottom-20 right-6 w-80 h-[450px] rounded-xl shadow-2xl z-50 flex flex-col hidden" style="background-color: var(--card-background); border: 1px solid var(--border);">
+    <!-- Chat Header -->
+    <header class="p-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+        <div class="flex items-center">
+            <i data-lucide="sparkles" class="w-5 h-5 mr-2" style="color: var(--yellow);"></i>
+            <h3 class="font-semibold text-lg" style="color: var(--accent);">Asistente de Código</h3>
+        </div>
+        <button id="chat-close-btn" class="p-1 rounded-full hover:bg-gray-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <!-- Chat Messages Container -->
+    <div id="chat-messages" class="flex-grow p-3 overflow-y-auto space-y-3">
+        <!-- Mensaje de Bienvenida de la IA -->
+        <div class="flex justify-start">
+            <div class="ai-message chat-message-bubble">
+                Hola. Soy tu Asistente de Código. Pregunta sobre el contenido, la estructura o los conceptos de Python que hemos visto en el curso.
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Input Area -->
+    <div class="p-3 border-t" style="border-color: var(--border);">
+        <div class="flex gap-2">
+            <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." class="flex-grow p-2 rounded-lg text-sm focus:ring-0" style="background-color: var(--background); border: 1px solid var(--border); color: var(--foreground);" onkeydown="if(event.key === 'Enter') document.getElementById('chat-send-btn').click()">
+            <button id="chat-send-btn" class="p-2 rounded-lg transition-colors disabled:opacity-50" style="background-color: var(--accent); color: white;">
+                <i data-lucide="send" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <p id="chat-loading" class="text-xs text-center mt-1 hidden" style="color: var(--yellow);">Analizando la estructura...</p>
+    </div>
+</div>
+
+<script>
+// --- DATOS DEL CURSO ---
+const courseData = [
+    { // Nivel 1
+        title: "Introducción a Python",
+        lesson: [
+            { title: "¿Qué es Python?", content: `<p>Python es un lenguaje de programación de alto nivel, interpretado y de propósito general. Fue creado por Guido van Rossum y lanzado por primera vez en 1991.</p><p>Python se destaca por su sintaxis clara y legible, lo que lo hace ideal para principiantes. Es ampliamente utilizado en desarrollo web, ciencia de datos, inteligencia artificial, automatización y más.</p>`},
+            { title: "¿Por qué Python?", content: `<p>Python es popular por varias razones:</p><ul><li><strong>Sintaxis simple:</strong> El código es fácil de leer y escribir</li><li><strong>Versátil:</strong> Se puede usar para muchos tipos de proyectos</li><li><strong>Gran comunidad:</strong> Mucha documentación y librerías disponibles</li><li><strong>Multiplataforma:</strong> Funciona en Windows, Mac y Linux</li></ul>`},
+            { title: "Instalando Python", content: `<p>Para instalar Python:</p><ol><li>Ve a <code>python.org</code></li><li>Descarga la versión más reciente</li><li>Ejecuta el instalador</li><li>Verifica la instalación con <code>python --version</code> en la terminal</li></ol><p>Alternativamente, puedes usar entornos online como Replit o Google Colab para practicar sin instalar nada.</p>`},
+            { title: "Tu primer programa", content: `<p>El programa "Hola Mundo" es tradicionalmente el primero que escribes en un nuevo lenguaje.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">print("¡Hola Mundo!")</code></pre></div><p>Guarda este código en un archivo con extensión <code>.py</code> y ejecútalo con <code>python nombre_del_archivo.py</code></p>`},
+            { title: "Comentarios", content: `<p>Los comentarios explican qué hace el código. En Python, los comentarios de una línea empiezan con <code>#</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python"># Este es un comentario
+print("¡Hola!")  # Este también es un comentario</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Has aprendido los fundamentos de Python. ¡Demuestra tus conocimientos!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué tipo de lenguaje es Python?", options: ["Compilado", "Interpretado", "Binario", "Maquina"], answer: "Interpretado" },
+            { question: "¿Quién creó Python?", options: ["Bill Gates", "Guido van Rossum", "Linus Torvalds", "Mark Zuckerberg"], answer: "Guido van Rossum" },
+            { question: "¿Cuál es la extensión de archivos Python?", options: [".py", ".python", ".pt", ".p"], answer: ".py" },
+            { question: "¿Cómo se escriben los comentarios en Python?", options: ["// comentario", "# comentario", "/* comentario */", "<!-- comentario -->"], answer: "# comentario" },
+            { question: "¿Qué función se usa para imprimir en Python?", options: ["echo", "print", "console.log", "write"], answer: "print" }
+        ]
+    },
+    { // Nivel 2
+        title: "Variables y Tipos de Datos",
+        lesson: [
+            { title: "¿Qué es una Variable?", content: `<p>Una variable es un contenedor para almacenar datos. En Python, no necesitas declarar el tipo de variable explícitamente.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">nombre = "Ana"
+edad = 25
+altura = 1.65</code></pre></div>`},
+            { title: "Tipos de Datos Básicos", content: `<p>Python tiene varios tipos de datos incorporados:</p><ul><li><strong>str:</strong> Cadenas de texto ("Hola")</li><li><strong>int:</strong> Números enteros (42)</li><li><strong>float:</strong> Números decimales (3.14)</li><li><strong>bool:</strong> Valores booleanos (True/False)</li></ul>`},
+            { title: "Conversión de Tipos", content: `<p>Puedes convertir entre tipos usando funciones como <code>int()</code>, <code>str()</code>, <code>float()</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">numero_texto = "42"
+numero = int(numero_texto)  # Convierte string a int
+
+edad = 25
+edad_texto = str(edad)  # Convierte int a string</code></pre></div>`},
+            { title: "Nombres de Variables", content: `<p>Las reglas para nombrar variables:</p><ul><li>Deben empezar con letra o guión bajo</li><li>Pueden contener letras, números y guiones bajos</li><li>Son sensibles a mayúsculas/minúsculas</li><li>Usa nombres descriptivos en inglés</li></ul><p>Ejemplos válidos: <code>nombre</code>, <code>edad_usuario</code>, <code>_privado</code></p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Las variables son fundamentales en Python. ¡Demuestra que las entiendes!</p>"}
+        ],
+        quiz: [
+            { question: "¿Cómo se declara una variable en Python?", options: ["var nombre", "let nombre", "nombre =", "declare nombre"], answer: "nombre =" },
+            { question: "¿Qué tipo de dato es 'Hola Mundo'?", options: ["int", "float", "str", "bool"], answer: "str" },
+            { question: "¿Qué tipo de dato es 42?", options: ["str", "float", "int", "bool"], answer: "int" },
+            { question: "¿Qué función convierte a entero?", options: ["str()", "float()", "int()", "bool()"], answer: "int()" },
+            { question: "¿Cuál es un nombre de variable válido?", options: ["2variable", "variable-2", "variable_2", "variable.2"], answer: "variable_2" }
+        ]
+    },
+    { // Nivel 3
+        title: "Operadores",
+        lesson: [
+            { title: "Operadores Aritméticos", content: `<p>Python soporta los operadores matemáticos básicos:</p><ul><li><code>+</code> Suma</li><li><code>-</code> Resta</li><li><code>*</code> Multiplicación</li><li><code>/</code> División</li><li><code>//</code> División entera</li><li><code>%</code> Módulo (resto)</li><li><code>**</code> Potencia</li></ul><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">a = 10
+b = 3
+print(a + b)  # 13
+print(a // b) # 3 (división entera)
+print(a % b)  # 1 (resto)
+print(a ** b) # 1000 (10^3)</code></pre></div>`},
+            { title: "Operadores de Asignación", content: `<p>Además del <code>=</code> básico, hay operadores compuestos:</p><ul><li><code>+=</code> Suma y asigna</li><li><code>-=</code> Resta y asigna</li><li><code>*=</code> Multiplica y asigna</li><li><code>/=</code> Divide y asigna</li></ul><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">x = 5
+x += 3  # Equivalente a x = x + 3
+print(x)  # 8</code></pre></div>`},
+            { title: "Operadores de Comparación", content: `<p>Comparan valores y devuelven True o False:</p><ul><li><code>==</code> Igual a</li><li><code>!=</code> Diferente de</li><li><code><</code> Menor que</li><li><code>></code> Mayor que</li><li><code><=</code> Menor o igual</li><li><code>>=</code> Mayor o igual</li></ul>`},
+            { title: "Operadores Lógicos", content: `<p>Combinan expresiones booleanas:</p><ul><li><code>and</code> Y lógico</li><li><code>or</code> O lógico</li><li><code>not</code> Negación</li></ul><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">edad = 25
+tiene_licencia = True
+
+if edad >= 18 and tiene_licencia:
+    print("Puede conducir")</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los operadores son esenciales para manipular datos. ¡Demuestra que los dominas!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué operador calcula el resto de una división?", options: ["//", "%", "/", "**"], answer: "%" },
+            { question: "¿Qué operador eleva a potencia?", options: ["^", "**", "*", "pow"], answer: "**" },
+            { question: "¿Qué hace x += 5?", options: ["Asigna 5 a x", "Suma 5 a x", "Multiplica x por 5", "Divide x por 5"], answer: "Suma 5 a x" },
+            { question: "¿Qué operador lógico significa 'Y'?", options: ["or", "not", "and", "&"], answer: "and" },
+            { question: "¿Cuál es el resultado de 10 // 3?", options: ["3.33", "3", "1", "30"], answer: "3" }
+        ]
+    },
+    { // Nivel 4
+        title: "Control de Flujo: Condicionales",
+        lesson: [
+            { title: "Sentencia if", content: `<p>La estructura <code>if</code> ejecuta código solo si una condición es verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">edad = 18
+if edad >= 18:
+    print("Eres mayor de edad")</code></pre></div><p>Nota: Python usa indentación (4 espacios) para definir bloques de código.</p>`},
+            { title: "Sentencia else", content: `<p><code>else</code> se ejecuta cuando la condición del <code>if</code> es falsa.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">edad = 16
+if edad >= 18:
+    print("Eres mayor de edad")
+else:
+    print("Eres menor de edad")</code></pre></div>`},
+            { title: "Sentencia elif", content: `<p><code>elif</code> permite múltiples condiciones.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">calificacion = 85
+if calificacion >= 90:
+    print("Excelente")
+elif calificacion >= 80:
+    print("Muy bien")
+elif calificacion >= 70:
+    print("Bien")
+else:
+    print("Necesitas mejorar")</code></pre></div>`},
+            { title: "Condicionales Anidados", content: `<p>Puedes anidar condicionales dentro de otros.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">edad = 25
+tiene_licencia = True
+
+if edad >= 18:
+    if tiene_licencia:
+        print("Puede conducir")
+    else:
+        print("Necesita licencia")
+else:
+    print("Muy joven para conducir")</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los condicionales permiten que tu programa tome decisiones. ¡Demuestra que los entiendes!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué palabra clave se usa para condicionales?", options: ["when", "if", "switch", "case"], answer: "if" },
+            { question: "¿Qué se ejecuta cuando la condición es falsa?", options: ["if", "elif", "else", "then"], answer: "else" },
+            { question: "¿Cuántos elif puedes tener?", options: ["Solo 1", "Hasta 2", "Sin límite", "Ninguno"], answer: "Sin límite" },
+            { question: "¿Cómo se indentan los bloques en Python?", options: ["Con llaves {}", "Con paréntesis ()", "Con indentación", "Con punto y coma"], answer: "Con indentación" },
+            { question: "¿Cuál es la estructura correcta?", options: ["if condición: código", "if condición { código }", "if (condición) código", "if condición then código"], answer: "if condición: código" }
+        ]
+    },
+    { // Nivel 5
+        title: "Bucles",
+        lesson: [
+            { title: "Bucle for", content: `<p>El bucle <code>for</code> itera sobre una secuencia (lista, string, rango, etc.).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">for i in range(5):
+    print(i)  # Imprime 0, 1, 2, 3, 4
+
+frutas = ["manzana", "banana", "naranja"]
+for fruta in frutas:
+    print(fruta)</code></pre></div>`},
+            { title: "Función range()", content: `<p><code>range()</code> genera una secuencia de números.</p><ul><li><code>range(5)</code> → 0, 1, 2, 3, 4</li><li><code>range(2, 6)</code> → 2, 3, 4, 5</li><li><code>range(1, 10, 2)</code> → 1, 3, 5, 7, 9</li></ul>`},
+            { title: "Bucle while", content: `<p>El bucle <code>while</code> se ejecuta mientras una condición sea verdadera.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">contador = 0
+while contador < 5:
+    print(contador)
+    contador += 1</code></pre></div>`},
+            { title: "break y continue", content: `<p><code>break</code> sale del bucle. <code>continue</code> salta a la siguiente iteración.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">for i in range(10):
+    if i == 5:
+        break  # Sale del bucle cuando i = 5
+    if i % 2 == 0:
+        continue  # Salta los números pares
+    print(i)</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los bucles son poderosos para automatizar tareas repetitivas. ¡Demuestra que los dominas!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué tipo de bucle es for?", options: ["Definido", "Indefinido", "Ambos", "Ninguno"], answer: "Definido" },
+            { question: "¿Qué tipo de bucle es while?", options: ["Definido", "Indefinido", "Ambos", "Ninguno"], answer: "Indefinido" },
+            { question: "¿Qué hace break?", options: ["Sigue el bucle", "Termina el bucle", "Salta iteración", "Reinicia bucle"], answer: "Termina el bucle" },
+            { question: "¿Qué hace continue?", options: ["Termina bucle", "Salta a siguiente iteración", "Reinicia contador", "Cambia condición"], answer: "Salta a siguiente iteración" },
+            { question: "¿Cómo se itera sobre una lista?", options: ["for elemento in lista", "while elemento in lista", "for i in range(len(lista))", "Todas las anteriores"], answer: "Todas las anteriores" },
+            { question: "¿Qué función genera secuencias?", options: ["sequence()", "range()", "generate()", "seq()"], answer: "range()" },
+            { question: "¿Qué hace range(5)?", options: ["[0,1,2,3,4]", "[1,2,3,4,5]", "[5]", "Error"], answer: "[0,1,2,3,4]" },
+            { question: "¿Cuál es la sintaxis correcta del while?", options: ["while condición do", "while condición:", "while (condición)", "while condición then"], answer: "while condición:" },
+            { question: "¿Qué estructura controla la repetición?", options: ["Condicionales", "Funciones", "Bucles", "Objetos"], answer: "Bucles" },
+            { question: "¿Para qué sirven los bucles?", options: ["Tomar decisiones", "Repetir acciones", "Crear objetos", "Definir funciones"], answer: "Repetir acciones" }
+        ]
+    },
+    { // Nivel 6
+        title: "Funciones",
+        lesson: [
+            { title: "¿Qué es una Función?", content: `<p>Una función es un bloque de código reutilizable que realiza una tarea específica.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def saludar():
+   print("¡Hola!")</code></pre></div>`},
+            { title: "Parámetros y Argumentos", content: `<p>Los parámetros son variables que recibe la función. Los argumentos son los valores que se pasan.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def saludar(nombre):
+   print(f"¡Hola, {nombre}!")
+
+saludar("Ana")  # Argumento: "Ana"</code></pre></div>`},
+            { title: "Return Statement", content: `<p><code>return</code> devuelve un valor desde la función.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def sumar(a, b):
+   return a + b
+
+resultado = sumar(3, 5)  # resultado = 8</code></pre></div>`},
+            { title: "Parámetros por Defecto", content: `<p>Puedes asignar valores por defecto a los parámetros.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def saludar(nombre="Usuario"):
+   print(f"¡Hola, {nombre}!")
+
+saludar()  # ¡Hola, Usuario!
+saludar("Ana")  # ¡Hola, Ana!</code></pre></div>`},
+            { title: "Funciones Lambda", content: `<p>Funciones anónimas de una línea usando <code>lambda</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">cuadrado = lambda x: x ** 2
+print(cuadrado(4))  # 16</code></pre></div>`},
+            { title: "Scope de Variables", content: `<p>Variables locales existen solo dentro de la función. Variables globales existen en todo el programa.</p>`},
+            { title: "Documentación con Docstrings", content: `<p>Los docstrings documentan qué hace la función.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def sumar(a, b):
+   """Suma dos números y devuelve el resultado."""
+   return a + b</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Las funciones son el corazón de la programación. ¡Demuestra que las dominas!</p>"}
+        ],
+        quiz: [
+            { question: "¿Cómo se define una función?", options: ["function nombre()", "def nombre():", "func nombre()", "declare nombre()"], answer: "def nombre():" },
+            { question: "¿Qué hace return?", options: ["Termina la función", "Devuelve un valor", "Crea una variable", "Todas las anteriores"], answer: "Todas las anteriores" },
+            { question: "¿Qué son los parámetros?", options: ["Valores que devuelve la función", "Variables que recibe la función", "Nombre de la función", "Tipo de función"], answer: "Variables que recibe la función" },
+            { question: "¿Qué es una función lambda?", options: ["Función con nombre", "Función anónima", "Función global", "Función local"], answer: "Función anónima" },
+            { question: "¿Dónde existen las variables locales?", options: ["En toda la aplicación", "Solo dentro de la función", "En el navegador", "En el servidor"], answer: "Solo dentro de la función" },
+            { question: "¿Cómo se llaman las funciones?", options: ["nombre{}", "nombre()", "nombre[]", "nombre<>" ], answer: "nombre()" },
+            { question: "¿Qué devuelve una función sin return?", options: ["null", "None", "undefined", "error"], answer: "None" },
+            { question: "¿Para qué sirven las funciones?", options: ["Solo para matemáticas", "Reutilizar código", "Crear variables", "Mostrar mensajes"], answer: "Reutilizar código" },
+            { question: "¿Qué son los argumentos?", options: ["Variables en la función", "Valores pasados a la función", "Nombre de la función", "Tipo de función"], answer: "Valores pasados a la función" },
+            { question: "¿Qué documenta un docstring?", options: ["El código", "La función", "Las variables", "Los errores"], answer: "La función" }
+        ]
+    },
+    { // Nivel 7
+        title: "Listas",
+        lesson: [
+            { title: "Creando Listas", content: `<p>Las listas almacenan múltiples valores en una sola variable.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">frutas = ["manzana", "banana", "naranja"]</code></pre></div>`},
+            { title: "Accediendo a Elementos", content: `<p>Los elementos se acceden por índice, empezando desde 0.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">print(frutas[0])  # manzana
+print(frutas[2])  # naranja
+print(frutas[-1]) # Último elemento</code></pre></div>`},
+            { title: "Modificando Listas", content: `<p>Puedes cambiar elementos asignando nuevos valores.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">frutas[1] = "pera"
+print(frutas)  # ["manzana", "pera", "naranja"]</code></pre></div>`},
+            { title: "Métodos de Listas", content: `<p>append() añade al final, insert() añade en posición específica, remove() elimina por valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">frutas.append("uva")  # Añade al final
+frutas.insert(1, "kiwi")  # Inserta en posición 1
+frutas.remove("banana")  # Elimina "banana"</code></pre></div>`},
+            { title: "Slicing de Listas", content: `<p>Extrae porciones de la lista con [inicio:fin].</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">numeros = [0, 1, 2, 3, 4, 5]
+print(numeros[1:4])  # [1, 2, 3]
+print(numeros[:3])   # [0, 1, 2]
+print(numeros[2:])   # [2, 3, 4, 5]</code></pre></div>`},
+            { title: "Listas Anidadas", content: `<p>Listas dentro de listas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">matriz = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+print(matriz[1][2])  # 6</code></pre></div>`},
+            { title: "Comprensión de Listas", content: `<p>Crear listas de forma concisa.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">cuadrados = [x**2 for x in range(5)]
+print(cuadrados)  # [0, 1, 4, 9, 16]</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Las listas organizan datos. ¡Muestra que sabes manejarlas!</p>"}
+        ],
+        quiz: [
+            { question: "¿Cómo se crean listas?", options: ["[]", "{}", "()", "<>"], answer: "[]" },
+            { question: "¿Desde qué índice empiezan las listas?", options: ["1", "0", "-1", "Ninguno"], answer: "0" },
+            { question: "¿Qué hace append()?", options: ["Añade al principio", "Añade al final", "Elimina del principio", "Elimina del final"], answer: "Añade al final" },
+            { question: "¿Qué devuelve len() en una lista?", options: ["Primer elemento", "Último elemento", "Número de elementos", "Tipo de lista"], answer: "Número de elementos" },
+            { question: "¿Qué hace remove()?", options: ["Elimina por índice", "Elimina por valor", "Añade elemento", "Ordena lista"], answer: "Elimina por valor" },
+            { question: "¿Qué hace insert()?", options: ["Añade al final", "Añade en posición específica", "Elimina elemento", "Busca elemento"], answer: "Añade en posición específica" },
+            { question: "¿Qué es slicing?", options: ["Cortar listas", "Copiar listas", "Ordenar listas", "Filtrar listas"], answer: "Cortar listas" },
+            { question: "¿Qué permite la comprensión de listas?", options: ["Crear listas complejas", "Crear listas de forma concisa", "Crear listas vacías", "Crear listas ordenadas"], answer: "Crear listas de forma concisa" },
+            { question: "¿Cómo acceder al último elemento?", options: ["lista[0]", "lista[-1]", "lista[len-1]", "lista[last]"], answer: "lista[-1]" },
+            { question: "¿Qué son las listas anidadas?", options: ["Listas dentro de listas", "Listas vacías", "Listas ordenadas", "Listas filtradas"], answer: "Listas dentro de listas" }
+        ]
+    },
+    { // Nivel 8
+        title: "Diccionarios",
+        lesson: [
+            { title: "Creando Diccionarios", content: `<p>Los diccionarios almacenan pares clave-valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">persona = {
+   "nombre": "Ana",
+   "edad": 25,
+   "ciudad": "Madrid"
+}</code></pre></div>`},
+            { title: "Accediendo a Valores", content: `<p>Accede a valores usando las claves.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">print(persona["nombre"])  # Ana
+print(persona.get("edad"))  # 25</code></pre></div>`},
+            { title: "Modificando Diccionarios", content: `<p>Cambia valores asignando nuevos valores a las claves.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">persona["edad"] = 26
+persona["profesion"] = "desarrolladora"</code></pre></div>`},
+            { title: "Métodos de Diccionarios", content: `<p>keys() devuelve claves, values() devuelve valores, items() devuelve pares.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">print(persona.keys())   # dict_keys(['nombre', 'edad', 'ciudad'])
+print(persona.values()) # dict_values(['Ana', 25, 'Madrid'])
+print(persona.items())  # dict_items([('nombre', 'Ana'), ('edad', 25), ...])</code></pre></div>`},
+            { title: "Eliminando Elementos", content: `<p>del elimina por clave, pop() elimina y devuelve el valor.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">del persona["ciudad"]
+edad = persona.pop("edad")</code></pre></div>`},
+            { title: "Diccionarios Anidados", content: `<p>Diccionarios dentro de diccionarios.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">empresa = {
+   "departamentos": {
+       "ventas": {"jefe": "Ana", "empleados": 10},
+       "IT": {"jefe": "Carlos", "empleados": 5}
+   }
+}</code></pre></div>`},
+            { title: "Comprensión de Diccionarios", content: `<p>Crear diccionarios de forma concisa.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">cuadrados = {x: x**2 for x in range(5)}
+print(cuadrados)  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los diccionarios organizan datos con claves. ¡Demuestra que los entiendes!</p>"}
+        ],
+        quiz: [
+            { question: "¿Cómo se crean diccionarios?", options: ["[]", "{}", "()", "<>"], answer: "{}" },
+            { question: "¿Qué almacenan los diccionarios?", options: ["Solo valores", "Pares clave-valor", "Solo claves", "Índices numéricos"], answer: "Pares clave-valor" },
+            { question: "¿Cómo acceder a valores?", options: ["diccionario[clave]", "diccionario.valor", "diccionario.get(clave)", "Todas las anteriores"], answer: "Todas las anteriores" },
+            { question: "¿Qué hace keys()?", options: ["Devuelve valores", "Devuelve claves", "Devuelve pares", "Elimina claves"], answer: "Devuelve claves" },
+            { question: "¿Qué hace values()?", options: ["Devuelve claves", "Devuelve valores", "Devuelve pares", "Elimina valores"], answer: "Devuelve valores" },
+            { question: "¿Qué hace items()?", options: ["Devuelve claves", "Devuelve valores", "Devuelve pares clave-valor", "Elimina pares"], answer: "Devuelve pares clave-valor" },
+            { question: "¿Qué hace pop()?", options: ["Elimina sin devolver", "Elimina y devuelve valor", "Añade elemento", "Busca elemento"], answer: "Elimina y devuelve valor" },
+            { question: "¿Qué son diccionarios anidados?", options: ["Diccionarios vacíos", "Diccionarios dentro de diccionarios", "Diccionarios ordenados", "Diccionarios filtrados"], answer: "Diccionarios dentro de diccionarios" },
+            { question: "¿Qué permite la comprensión de diccionarios?", options: ["Crear diccionarios complejos", "Crear diccionarios de forma concisa", "Crear diccionarios vacíos", "Crear diccionarios ordenados"], answer: "Crear diccionarios de forma concisa" },
+            { question: "¿Qué tipo de claves pueden tener los diccionarios?", options: ["Solo strings", "Solo números", "Inmutables (strings, números, tuplas)", "Cualquier tipo"], answer: "Inmutables (strings, números, tuplas)" }
+        ]
+    },
+    { // Nivel 9
+        title: "Archivos",
+        lesson: [
+            { title: "Abriendo Archivos", content: `<p>Usa <code>open()</code> para abrir archivos. Especifica el modo: 'r' para leer, 'w' para escribir.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">archivo = open("ejemplo.txt", "r")  # Leer
+archivo = open("ejemplo.txt", "w")  # Escribir</code></pre></div>`},
+            { title: "Leyendo Archivos", content: `<p>read() lee todo el archivo, readline() lee una línea, readlines() lee todas las líneas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">with open("ejemplo.txt", "r") as archivo:
+   contenido = archivo.read()
+   print(contenido)</code></pre></div>`},
+            { title: "Escribiendo en Archivos", content: `<p>write() escribe texto en el archivo.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">with open("ejemplo.txt", "w") as archivo:
+   archivo.write("Hola, mundo!")</code></pre></div>`},
+            { title: "Context Manager (with)", content: `<p><code>with</code> asegura que el archivo se cierre automáticamente.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">with open("archivo.txt", "r") as f:
+   contenido = f.read()
+# El archivo se cierra automáticamente aquí</code></pre></div>`},
+            { title: "Modos de Archivo", content: `<p>'r' leer, 'w' escribir (sobrescribe), 'a' añadir, 'r+' leer y escribir.</p>`},
+            { title: "Trabajando con CSV", content: `<p>Usa el módulo csv para archivos CSV.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">import csv
+with open("datos.csv", "r") as archivo:
+   lector = csv.reader(archivo)
+   for fila in lector:
+       print(fila)</code></pre></div>`},
+            { title: "Manejo de Errores", content: `<p>Usa try-except para manejar errores de archivos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">try:
+   with open("archivo.txt", "r") as f:
+       contenido = f.read()
+except FileNotFoundError:
+   print("Archivo no encontrado")</code></pre></div>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los archivos permiten persistir datos. ¡Demuestra que sabes manejarlos!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué función abre archivos?", options: ["read()", "open()", "file()", "create()"], answer: "open()" },
+            { question: "¿Qué modo abre para leer?", options: ["'w'", "'a'", "'r'", "'x'"], answer: "'r'" },
+            { question: "¿Qué modo abre para escribir?", options: ["'r'", "'a'", "'w'", "'x'"], answer: "'w'" },
+            { question: "¿Qué hace read()?", options: ["Lee una línea", "Lee todo el archivo", "Escribe en archivo", "Cierra archivo"], answer: "Lee todo el archivo" },
+            { question: "¿Qué hace readline()?", options: ["Lee todo", "Lee una línea", "Lee múltiples líneas", "Escribe línea"], answer: "Lee una línea" },
+            { question: "¿Qué asegura 'with'?", options: ["Abre archivo", "Cierra archivo automáticamente", "Lee archivo", "Escribe archivo"], answer: "Cierra archivo automáticamente" },
+            { question: "¿Qué modo añade al final?", options: ["'r'", "'w'", "'a'", "'r+'"], answer: "'a'" },
+            { question: "¿Qué módulo maneja CSV?", options: ["json", "csv", "file", "data"], answer: "csv" },
+            { question: "¿Qué excepción ocurre si archivo no existe?", options: ["IOError", "FileNotFoundError", "ValueError", "TypeError"], answer: "FileNotFoundError" },
+            { question: "¿Para qué sirven los archivos?", options: ["Solo leer", "Solo escribir", "Persistir datos", "Crear variables"], answer: "Persistir datos" }
+        ]
+    },
+    { // Nivel 10
+        title: "Excepciones",
+        lesson: [
+            { title: "¿Qué son las Excepciones?", content: `<p>Las excepciones son errores que ocurren durante la ejecución del programa.</p>`},
+            { title: "Try y Except", content: `<p><code>try</code> ejecuta código que puede fallar, <code>except</code> maneja el error.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">try:
+   numero = int("abc")
+except ValueError:
+   print("Error: no es un número")</code></pre></div>`},
+            { title: "Múltiples Except", content: `<p>Puedes manejar diferentes tipos de excepciones.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">try:
+   resultado = 10 / 0
+except ZeroDivisionError:
+   print("No se puede dividir por cero")
+except ValueError:
+   print("Error de valor")</code></pre></div>`},
+            { title: "Else y Finally", content: `<p><code>else</code> se ejecuta si no hay excepciones, <code>finally</code> siempre se ejecuta.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">try:
+   numero = int("123")
+except ValueError:
+   print("Error")
+else:
+   print("Conversión exitosa")
+finally:
+   print("Siempre se ejecuta")</code></pre></div>`},
+            { title: "Raise Exception", content: `<p><code>raise</code> lanza una excepción manualmente.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">if edad < 0:
+   raise ValueError("La edad no puede ser negativa")</code></pre></div>`},
+            { title: "Excepciones Personalizadas", content: `<p>Puedes crear tus propias excepciones heredando de Exception.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">class MiError(Exception):
+   pass
+
+raise MiError("Este es mi error personalizado")</code></pre></div>`},
+            { title: "Debugging con Print", content: `<p>Usa print() para depurar y ver qué está pasando en tu código.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Manejar errores hace tu código robusto. ¡Demuestra que sabes hacerlo!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué estructura maneja excepciones?", options: ["if-else", "try-except", "for-while", "def-return"], answer: "try-except" },
+            { question: "¿Qué hace try?", options: ["Maneja errores", "Ejecuta código que puede fallar", "Termina programa", "Ignora errores"], answer: "Ejecuta código que puede fallar" },
+            { question: "¿Qué hace except?", options: ["Ejecuta código normal", "Maneja el error", "Previene errores", "Ignora errores"], answer: "Maneja el error" },
+            { question: "¿Qué hace finally?", options: ["Se ejecuta si hay error", "Se ejecuta si no hay error", "Siempre se ejecuta", "Nunca se ejecuta"], answer: "Siempre se ejecuta" },
+            { question: "¿Qué hace raise?", options: ["Maneja error", "Lanza error manualmente", "Ignora error", "Corrige error"], answer: "Lanza error manualmente" },
+            { question: "¿Qué es ZeroDivisionError?", options: ["División por cero", "Valor incorrecto", "Archivo no encontrado", "Tipo incorrecto"], answer: "División por cero" },
+            { question: "¿Qué es ValueError?", options: ["División por cero", "Valor incorrecto", "Archivo no encontrado", "Tipo incorrecto"], answer: "Valor incorrecto" },
+            { question: "¿Qué es FileNotFoundError?", options: ["División por cero", "Valor incorrecto", "Archivo no encontrado", "Tipo incorrecto"], answer: "Archivo no encontrado" },
+            { question: "¿Para qué sirven las excepciones?", options: ["Crear errores", "Manejar errores", "Ignorar errores", "Mostrar errores"], answer: "Manejar errores" },
+            { question: "¿Qué hace else en try-except?", options: ["Maneja errores", "Se ejecuta sin errores", "Siempre se ejecuta", "Lanza errores"], answer: "Se ejecuta sin errores" }
+        ]
+    },
+    { // Nivel 11
+        title: "Módulos y Paquetes",
+        lesson: [
+            { title: "¿Qué son los Módulos?", content: `<p>Un módulo es un archivo de Python con código que puedes reutilizar.</p>`},
+            { title: "Importando Módulos", content: `<p>Usa <code>import</code> para usar un módulo.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">import math
+
+print(math.pi)</code></pre></div>`},
+            { title: "Módulos Estándar", content: `<p>Python viene con muchos módulos útiles como <code>math</code>, <code>random</code>, <code>datetime</code>.</p>`},
+            { title: "Creando Paquetes", content: `<p>Un paquete es una carpeta de módulos. Debe contener un archivo <code>__init__.py</code>.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>Los módulos y paquetes organizan tu código. ¡Demuestra que sabes cómo!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué es un módulo?", options: ["Un archivo de Python", "Una función", "Una clase", "Una variable"], answer: "Un archivo de Python" },
+            { question: "¿Qué palabra clave se usa para importar?", options: ["include", "import", "use", "require"], answer: "import" },
+            { question: "¿Qué archivo necesita un paquete?", options: ["main.py", "__init__.py", "package.json", "setup.py"], answer: "__init__.py" },
+            { question: "¿Qué módulo usarías para fechas y horas?", options: ["time", "date", "datetime", "calendar"], answer: "datetime" },
+            { question: "¿Qué módulo usarías para números aleatorios?", options: ["random", "number", "rand", "aleatorio"], answer: "random" }
+        ]
+    },
+    { // Nivel 12
+        title: "Programación Orientada a Objetos (POO)",
+        lesson: [
+            { title: "Clases y Objetos", content: `<p>Una clase es un plano para crear objetos. Un objeto es una instancia de una clase.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">class Perro:
+    pass
+
+mi_perro = Perro()</code></pre></div>`},
+            { title: "Atributos y Métodos", content: `<p>Los atributos son variables de una clase. Los métodos son funciones de una clase.</p>`},
+            { title: "El Método __init__", content: `<p><code>__init__</code> es un método especial que se ejecuta al crear un objeto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre</code></pre></div>`},
+            { title: "Herencia", content: `<p>Una clase puede heredar atributos y métodos de otra clase.</p>`},
+            { title: "Polimorfismo", content: `<p>El polimorfismo permite que objetos de diferentes clases respondan al mismo método.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>La POO es un paradigma poderoso. ¡Demuestra que lo entiendes!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué es una clase?", options: ["Un objeto", "Un plano para crear objetos", "Una función", "Una variable"], answer: "Un plano para crear objetos" },
+            { question: "¿Qué es un objeto?", options: ["Una instancia de una clase", "Una clase", "Una función", "Un módulo"], answer: "Una instancia de una clase" },
+            { question: "¿Qué método se ejecuta al crear un objeto?", options: ["__main__", "__init__", "__new__", "__create__"], answer: "__init__" },
+            { question: "¿Qué es la herencia?", options: ["Ocultar información", "Tomar prestado código", "Heredar de otra clase", "Crear objetos"], answer: "Heredar de otra clase" },
+            { question: "¿Qué permite el polimorfismo?", options: ["Múltiples formas", "Heredar código", "Ocultar datos", "Crear clases"], answer: "Múltiples formas" }
+        ]
+    },
+    { // Nivel 13
+        title: "POO Avanzada",
+        lesson: [
+            { title: "Encapsulamiento", content: `<p>El encapsulamiento restringe el acceso a métodos y atributos.</p>`},
+            { title: "Métodos Privados", content: `<p>Los métodos con doble guión bajo (<code>__</code>) al principio son privados.</p>`},
+            { title: "Decoradores", content: `<p>Los decoradores modifican el comportamiento de una función o método.</p>`},
+            { title: "@property", content: `<p>El decorador <code>@property</code> permite acceder a un método como si fuera un atributo.</p>`},
+            { title: "@staticmethod y @classmethod", content: `<p><code>@staticmethod</code> es un método que no recibe la instancia de la clase. <code>@classmethod</code> recibe la clase como primer argumento.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora eres un experto en POO!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué hace el encapsulamiento?", options: ["Expone todo", "Restringe el acceso", "Crea objetos", "Hereda código"], answer: "Restringe el acceso" },
+            { question: "¿Cómo se define un método privado?", options: ["_metodo", "__metodo", "metodo__", "metodo_"], answer: "__metodo" },
+            { question: "¿Qué hace un decorador?", options: ["Decora el código", "Modifica una función", "Crea una clase", "Elimina una función"], answer: "Modifica una función" },
+            { question: "¿Qué permite @property?", options: ["Acceder a un método como atributo", "Crear un atributo", "Eliminar un atributo", "Hacer un atributo privado"], answer: "Acceder a un método como atributo" },
+            { question: "¿Cuál es la diferencia entre @staticmethod y @classmethod?", options: ["Ninguna", "@staticmethod no recibe la instancia", "@classmethod no recibe la clase", "@staticmethod es para clases"], answer: "@staticmethod no recibe la instancia" }
+        ]
+    },
+    { // Nivel 14
+        title: "Iteradores y Generadores",
+        lesson: [
+            { title: "Protocolo de Iteración", content: `<p>Un objeto iterable tiene un método <code>__iter__</code> que devuelve un iterador.</p>`},
+            { title: "Creando Iteradores", content: `<p>Un iterador tiene un método <code>__next__</code> que devuelve el siguiente elemento.</p>`},
+            { title: "Generadores", content: `<p>Los generadores son una forma simple de crear iteradores usando <code>yield</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-python">def mi_generador():
+    yield 1
+    yield 2
+    yield 3</code></pre></div>`},
+            { title: "Expresiones Generadoras", content: `<p>Similares a las listas de comprensión, pero con paréntesis.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora sabes cómo crear tus propias secuencias!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué método tiene un objeto iterable?", options: ["__next__", "__iter__", "__start__", "__end__"], answer: "__iter__" },
+            { question: "¿Qué método tiene un iterador?", options: ["__iter__", "__next__", "__get__", "__set__"], answer: "__next__" },
+            { question: "¿Qué palabra clave se usa en los generadores?", options: ["return", "yield", "generate", "next"], answer: "yield" },
+            { question: "¿Qué devuelve un generador?", options: ["Una lista", "Un iterador", "Un diccionario", "Una tupla"], answer: "Un iterador" },
+            { question: "¿Cómo se crea una expresión generadora?", options: ["[]", "{}", "()", "<>"], answer: "()" }
+        ]
+    },
+    { // Nivel 15
+        title: "Decoradores en Profundidad",
+        lesson: [
+            { title: "Funciones como Ciudadanos de Primera Clase", content: `<p>Las funciones pueden ser pasadas como argumentos, devueltas por otras funciones y asignadas a variables.</p>`},
+            { title: "¿Qué son los Decoradores?", content: `<p>Un decorador es una función que toma otra función y extiende su comportamiento sin modificarla explícitamente.</p>`},
+            { title: "Decoradores con Argumentos", content: `<p>Puedes crear decoradores que acepten argumentos.</p>`},
+            { title: "functools.wraps", content: `<p><code>@functools.wraps</code> preserva la información de la función original.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora eres un maestro de los decoradores!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué significa que las funciones son ciudadanos de primera clase?", options: ["Son importantes", "Pueden ser tratadas como datos", "Son rápidas", "Son fáciles de usar"], answer: "Pueden ser tratadas como datos" },
+            { question: "¿Qué hace un decorador?", options: ["Decora el código", "Extiende el comportamiento de una función", "Crea una función", "Elimina una función"], answer: "Extiende el comportamiento de una función" },
+            { question: "¿Cómo se aplica un decorador?", options: ["@decorador", "#decorador", "//decorador", "decorador()"], answer: "@decorador" },
+            { question: "¿Para qué se usa @functools.wraps?", options: ["Para envolver la función", "Para preservar metadatos", "Para decorar la función", "Para eliminar la función"], answer: "Para preservar metadatos" },
+            { question: "¿Puede un decorador aceptar argumentos?", options: ["Sí", "No"], answer: "Sí" }
+        ]
+    },
+    { // Nivel 16
+        title: "Expresiones Regulares (RegEx)",
+        lesson: [
+            { title: "¿Qué son las RegEx?", content: `<p>Las expresiones regulares son patrones para buscar y manipular texto.</p>`},
+            { title: "Módulo re", content: `<p>El módulo <code>re</code> proporciona operaciones con expresiones regulares.</p>`},
+            { title: "Funciones Principales", content: `<p><code>search()</code>, <code>match()</code>, <code>findall()</code>, <code>sub()</code>.</p>`},
+            { title: "Patrones Comunes", content: `<p><code>\d</code> (dígito), <code>\w</code> (letra o número), <code>.</code> (cualquier caracter), <code>*</code> (cero o más), <code>+</code> (uno o más).</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora puedes encontrar cualquier patrón en un texto!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué son las expresiones regulares?", options: ["Funciones regulares", "Patrones de texto", "Variables regulares", "Clases regulares"], answer: "Patrones de texto" },
+            { question: "¿Qué módulo se usa para RegEx?", options: ["regex", "re", "pattern", "match"], answer: "re" },
+            { question: "¿Qué función encuentra todas las ocurrencias?", options: ["search", "match", "findall", "sub"], answer: "findall" },
+            { question: "¿Qué significa \d en RegEx?", options: ["Letra", "Dígito", "Espacio", "Cualquier caracter"], answer: "Dígito" },
+            { question: "¿Qué hace `.` en RegEx?", options: ["Un punto", "Cualquier caracter", "Un dígito", "Una letra"], answer: "Cualquier caracter" }
+        ]
+    },
+    { // Nivel 17
+        title: "Testing",
+        lesson: [
+            { title: "¿Por qué Testear?", content: `<p>Para asegurar que tu código funciona como se espera y prevenir errores.</p>`},
+            { title: "Módulo unittest", content: `<p>El módulo <code>unittest</code> es el framework de testing de Python.</p>`},
+            { title: "Afirmaciones (Assertions)", content: `<p><code>assertEqual()</code>, <code>assertTrue()</code>, <code>assertFalse()</code>, <code>assertRaises()</code>.</p>`},
+            { title: "Creando y Corriendo Tests", content: `<p>Crea una clase que herede de <code>unittest.TestCase</code> y métodos que empiecen con <code>test_</code>.</p>`},
+            { title: "TDD (Test-Driven Development)", content: `<p>Escribe los tests antes de escribir el código.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora puedes escribir código a prueba de balas!</p>"}
+        ],
+        quiz: [
+            { question: "¿Para qué sirve el testing?", options: ["Para escribir más código", "Para asegurar la calidad", "Para hacer el código más lento", "Para encontrar errores"], answer: "Para asegurar la calidad" },
+            { question: "¿Qué módulo se usa para testing?", options: ["test", "unittest", "assert", "check"], answer: "unittest" },
+            { question: "¿Qué hace assertEqual(a, b)?", options: ["Comprueba si a > b", "Comprueba si a < b", "Comprueba si a == b", "Comprueba si a != b"], answer: "Comprueba si a == b" },
+            { question: "¿Cómo debe empezar un método de test?", options: ["test_", "check_", "assert_", "verify_"], answer: "test_" },
+            { question: "¿Qué es TDD?", options: ["Test-Driven Design", "Test-Driven Development", "Test-Driven Deployment", "Test-Driven Documentation"], answer: "Test-Driven Development" }
+        ]
+    },
+    { // Nivel 18
+        title: "Concurrencia y Paralelismo",
+        lesson: [
+            { title: "Hilos (Threading)", content: `<p>Los hilos permiten ejecutar múltiples tareas al mismo tiempo en un solo proceso.</p>`},
+            { title: "Procesos (Multiprocessing)", content: `<p>Los procesos permiten ejecutar múltiples tareas en paralelo en diferentes CPUs.</p>`},
+            { title: "asyncio", content: `<p><code>asyncio</code> es un framework para escribir código concurrente usando corutinas.</p>`},
+            { title: "async/await", content: `<p>Las palabras clave <code>async</code> y <code>await</code> se usan para definir y esperar corutinas.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora puedes hacer que tu código vuele!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué permite el threading?", options: ["Ejecutar tareas en paralelo", "Ejecutar tareas al mismo tiempo en un proceso", "Ejecutar tareas en diferentes computadoras", "Ejecutar tareas en el futuro"], answer: "Ejecutar tareas al mismo tiempo en un proceso" },
+            { question: "¿Qué permite el multiprocessing?", options: ["Ejecutar tareas en paralelo", "Ejecutar tareas al mismo tiempo en un proceso", "Ejecutar tareas en diferentes computadoras", "Ejecutar tareas en el futuro"], answer: "Ejecutar tareas en paralelo" },
+            { question: "¿Qué es asyncio?", options: ["Un módulo para hilos", "Un framework para corutinas", "Un módulo para procesos", "Un módulo para APIs"], answer: "Un framework para corutinas" },
+            { question: "¿Qué palabra clave define una corutina?", options: ["def", "async def", "coroutine", "await"], answer: "async def" },
+            { question: "¿Qué palabra clave espera una corutina?", options: ["wait", "async", "await", "yield"], answer: "await" }
+        ]
+    },
+    { // Nivel 19
+        title: "APIs y Web Scraping",
+        lesson: [
+            { title: "¿Qué es una API?", content: `<p>Una API (Interfaz de Programación de Aplicaciones) permite que dos aplicaciones se comuniquen entre sí.</p>`},
+            { title: "Consumiendo APIs con requests", content: `<p>La librería <code>requests</code> facilita hacer peticiones HTTP a APIs.</p>`},
+            { title: "JSON", content: `<p>JSON (JavaScript Object Notation) es un formato ligero para intercambiar datos.</p>`},
+            { title: "Web Scraping con BeautifulSoup", content: `<p><code>BeautifulSoup</code> es una librería para extraer datos de archivos HTML y XML.</p>`},
+            { title: "¡Listo para el Quiz!", content: "<p>¡Ahora puedes obtener datos de cualquier lugar de la web!</p>"}
+        ],
+        quiz: [
+            { question: "¿Qué es una API?", options: ["Una aplicación", "Una interfaz para que dos aplicaciones se comuniquen", "Una librería", "Un lenguaje de programación"], answer: "Una interfaz para que dos aplicaciones se comuniquen" },
+            { question: "¿Qué librería se usa para peticiones HTTP?", options: ["http", "web", "requests", "api"], answer: "requests" },
+            { question: "¿Qué es JSON?", options: ["Un lenguaje de programación", "Un formato de datos", "Una librería", "Una API"], answer: "Un formato de datos" },
+            { question: "¿Qué librería se usa para web scraping?", options: ["scraping", "BeautifulSoup", "requests", "html"], answer: "BeautifulSoup" },
+            { question: "¿Qué tipo de peticiones HTTP existen?", options: ["GET, POST, PUT, DELETE", "READ, WRITE, UPDATE, REMOVE", "FETCH, SEND, CHANGE, ERASE", "GET, SET, UPDATE, DELETE"], answer: "GET, POST, PUT, DELETE" }
+        ]
+    },
+    { // Nivel 20
+        title: "Proyecto Final",
+        lesson: [
+            { title: "Aplicando todo lo Aprendido", content: `<p>Es hora de combinar todos los conceptos que has aprendido en un proyecto real.</p>`},
+            { title: "Ideas de Proyectos", content: `<ul><li>Un bot de Telegram</li><li>Un web scraper de noticias</li><li>Una aplicación de lista de tareas (To-Do)</li><li>Un juego simple</li></ul>`},
+            { title: "Pasos para Desarrollar un Proyecto", content: `<ol><li>Define el alcance y los requerimientos</li><li>Diseña la arquitectura</li><li>Escribe el código</li><li>Testea tu aplicación</li><li>Despliega tu proyecto</li></ol>`},
+            { title: "Despliegue", content: `<p>Puedes desplegar tu aplicación en servicios como Heroku, AWS, Google Cloud, etc.</p>`},
+            { title: "¡Felicidades!", content: "<p>¡Has completado el curso de Python! Ahora eres un desarrollador de Python capaz de construir tus propias aplicaciones.</p>"}
+        ],
+        quiz: [
+            { question: "¿Cuál es el primer paso para desarrollar un proyecto?", options: ["Escribir el código", "Definir el alcance", "Testear la aplicación", "Desplegar el proyecto"], answer: "Definir el alcance" },
+            { question: "¿Qué es el despliegue?", options: ["Poner tu aplicación en producción", "Escribir el código", "Testear la aplicación", "Diseñar la arquitectura"], answer: "Poner tu aplicación en producción" },
+            { question: "¿Qué es un bot de Telegram?", options: ["Un juego", "Un programa que interactúa con Telegram", "Un web scraper", "Una aplicación de lista de tareas"], answer: "Un programa que interactúa con Telegram" },
+            { question: "¿Qué es un web scraper?", options: ["Un programa que extrae datos de sitios web", "Un juego", "Un bot de Telegram", "Una aplicación de lista de tareas"], answer: "Un programa que extrae datos de sitios web" },
+            { question: "¿Qué has aprendido en este curso?", options: ["Nada", "Algo", "Mucho", "Todo"], answer: "Todo" }
+        ]
+    }
+]
+
+// --- LÓGICA DE LA APLICACIÓN ---
+let currentLevel = 0, unlockedLevel = 1, completedLevels = [], currentLessonStep = 0, currentQuizQuestion = 0, score = 0;
+const COURSE_ID = 'python';
+const panels = { levelSelection: document.getElementById('level-selection-panel'), lesson: document.getElementById('lesson-panel'), quiz: document.getElementById('quiz-panel'), results: document.getElementById('results-panel') };
+const savedTheme = localStorage.getItem('theme') || 'dark';
+if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+
+function showPanel(panelName) { 
+    Object.values(panels).forEach(p => p.classList.remove('active')); 
+    panels[panelName].classList.add('active'); 
+    lucide.createIcons(); 
+}
+
+function saveProgress() { 
+    localStorage.setItem(`${COURSE_ID}_levelUnlocked`, unlockedLevel); 
+    localStorage.setItem(`${COURSE_ID}_completedLevels`, JSON.stringify(completedLevels)); 
+}
+
+function loadProgress() { 
+    const savedUnlocked = localStorage.getItem(`${COURSE_ID}_levelUnlocked`); 
+    if (savedUnlocked) unlockedLevel = parseInt(savedUnlocked, 10); 
+    const savedCompleted = localStorage.getItem(`${COURSE_ID}_completedLevels`); 
+    if (savedCompleted) completedLevels = JSON.parse(savedCompleted); 
+}
+
+function renderLevelSelection() { 
+    const levelGrid = document.getElementById('level-grid'); 
+    levelGrid.innerHTML = ''; 
+    
+    for (let i = 1; i <= courseData.length; i++) { 
+        const levelIndex = i - 1; 
+        const node = document.createElement('div'); 
+        node.className = 'level-node'; 
+        
+        let status = 'locked', icon = 'lock'; 
+        if (i < unlockedLevel || completedLevels.includes(levelIndex)) { 
+            status = 'completed'; 
+            icon = 'check'; 
+        } 
+        if (i === unlockedLevel && !completedLevels.includes(levelIndex)) { 
+            status = 'unlocked'; 
+            icon = 'play'; 
+        } 
+        
+        node.classList.add(status); 
+        node.innerHTML = `
+            <div class="level-icon-wrapper">
+                <i data-lucide="${icon}" class="w-8 h-8"></i>
+            </div>
+            <span class="level-number">Nivel ${i}</span>
+        `; 
+        
+        if (status !== 'locked') { 
+            node.onclick = () => startLevel(levelIndex); 
+        } 
+        
+        levelGrid.appendChild(node); 
+    } 
+    lucide.createIcons(); 
+}
+
+function startLevel(levelIndex) { 
+    currentLevel = levelIndex; 
+    currentLessonStep = 0; 
+    renderLesson(); 
+    showPanel('lesson'); 
+}
+
+function renderLesson() { 
+    const levelData = courseData[currentLevel]; 
+    const stepData = levelData.lesson[currentLessonStep]; 
+    document.getElementById('lesson-title').textContent = `Nivel ${currentLevel + 1}: ${stepData.title}`; 
+    document.getElementById('lesson-content').innerHTML = stepData.content; 
+    document.getElementById('lesson-step').textContent = `${currentLessonStep + 1} / ${levelData.lesson.length}`; 
+    const progress = ((currentLessonStep + 1) / levelData.lesson.length) * 100; 
+    document.getElementById('lesson-progress').style.width = `${progress}%`; 
+    const prevBtn = document.getElementById('prev-btn'); 
+    prevBtn.disabled = currentLessonStep === 0; 
+    document.getElementById('next-btn').textContent = (currentLessonStep === levelData.lesson.length - 1) ? 'Iniciar Quiz' : 'Siguiente'; 
+}
+
+function startQuiz() {
+    currentQuizQuestion = 0;
+    score = 0;
+    renderQuizQuestion();
+    showPanel('quiz');
+    // Bloquear chat durante el quiz
+    document.getElementById('chat-modal').classList.add('hidden');
+    document.getElementById('chat-toggle-btn').style.display = 'none';
+}
+
+function renderQuizQuestion() {
+    const levelData = courseData[currentLevel];
+    const questionData = levelData.quiz[currentQuizQuestion];
+    document.getElementById('quiz-level-title').textContent = `Quiz - Nivel ${currentLevel + 1}`;
+    document.getElementById('quiz-progress').textContent = `${currentQuizQuestion + 1}/${levelData.quiz.length}`;
+    document.getElementById('quiz-question').textContent = questionData.question;
+    const optionsContainer = document.getElementById('quiz-options');
+    optionsContainer.innerHTML = '';
+
+    // Crear letras fijas en orden a, b, c, d
+    const letters = ['a', 'b', 'c', 'd'];
+
+    // Barajar las opciones antes de asignarlas a las letras
+    const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+    // Crear opciones con letras fijas pero contenido aleatorio
+    letters.forEach((letter, index) => {
+        const optionButton = document.createElement('button');
+        optionButton.textContent = `${letter}) ${shuffledOptions[index]}`;
+        optionButton.className = 'quiz-option p-4 rounded-lg text-left';
+        optionButton.dataset.answer = shuffledOptions[index];
+        optionButton.onclick = () => checkAnswer(optionButton, shuffledOptions[index], questionData.answer);
+        optionsContainer.appendChild(optionButton);
+    });
+}
+
+function checkAnswer(button, selectedAnswer, correctAnswer) {
+    const options = document.querySelectorAll('.quiz-option');
+    options.forEach(opt => {
+        opt.classList.add('disabled');
+        if (opt.textContent.includes(correctAnswer)) {
+            opt.classList.add('correct');
+        } else if (opt.textContent.includes(selectedAnswer)) {
+            opt.classList.add('incorrect');
+        }
+    });
+    if (selectedAnswer === correctAnswer) score++;
+    setTimeout(() => {
+        currentQuizQuestion++;
+        if (currentQuizQuestion < courseData[currentLevel].quiz.length) {
+            renderQuizQuestion();
+        } else {
+            showResults();
+        }
+    }, 1500);
+}
+
+function showResults() {
+    const passed = score >= (courseData[currentLevel].quiz.length * 0.7);
+    const resultsIcon = document.getElementById('results-icon');
+    document.getElementById('results-title').textContent = passed ? '¡Felicidades!' : 'Sigue Intentando';
+    resultsIcon.setAttribute('data-lucide', passed ? 'award' : 'repeat');
+    resultsIcon.style.color = passed ? 'var(--green)' : 'var(--yellow)';
+    document.getElementById('results-score').textContent = `Tu puntuación: ${score} / ${courseData[currentLevel].quiz.length}`;
+    document.getElementById('results-message').textContent = passed ? '¡Has desbloqueado el siguiente nivel!' : `Necesitas al menos ${Math.ceil(courseData[currentLevel].quiz.length * 0.7)} respuestas correctas. ¡No te rindas!`;
+    const nextLevelBtn = document.getElementById('next-level-btn');
+    if (passed) {
+        if (!completedLevels.includes(currentLevel)) {
+            completedLevels.push(currentLevel);
+        }
+        if (unlockedLevel <= currentLevel + 1) {
+            unlockedLevel = currentLevel + 2;
+        }
+        saveProgress();
+        nextLevelBtn.classList.remove('hidden');
+    } else {
+        nextLevelBtn.classList.add('hidden');
+    }
+    showPanel('results');
+    // Desbloquear chat después del quiz
+    document.getElementById('chat-toggle-btn').style.display = 'block';
+}
+
+// Event Listeners
+document.getElementById('next-btn').addEventListener('click', () => { 
+    if (currentLessonStep < courseData[currentLevel].lesson.length - 1) { 
+        currentLessonStep++; 
+        renderLesson(); 
+    } else { 
+        startQuiz(); 
+    } 
+});
+
+document.getElementById('prev-btn').addEventListener('click', () => { 
+    if (currentLessonStep > 0) { 
+        currentLessonStep--; 
+        renderLesson(); 
+    } 
+});
+
+document.getElementById('close-lesson-btn').addEventListener('click', () => { 
+    renderLevelSelection(); 
+    showPanel('levelSelection'); 
+});
+
+document.getElementById('retry-lesson-btn').addEventListener('click', () => startLevel(currentLevel));
+
+document.getElementById('next-level-btn').addEventListener('click', () => { 
+    if (currentLevel + 1 < courseData.length) { 
+        startLevel(currentLevel + 1); 
+    } else { 
+        renderLevelSelection(); 
+        showPanel('levelSelection'); 
+    } 
+});
+
+// Theme toggle
+document.getElementById('theme-toggle').addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    const icon = document.querySelector('#theme-toggle i');
+    icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+    lucide.createIcons();
+});
+
+// Chat functionality
+document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+    const chatModal = document.getElementById('chat-modal');
+    chatModal.classList.toggle('hidden');
+});
+
+document.getElementById('chat-close-btn').addEventListener('click', () => {
+    document.getElementById('chat-modal').classList.add('hidden');
+});
+
+document.getElementById('chat-send-btn').addEventListener('click', sendMessage);
+
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    if (!message) return;
+
+    // Add user message
+    addMessageToChat(message, 'user');
+    input.value = '';
+
+    // Show loading
+    const loading = document.getElementById('chat-loading');
+    loading.classList.remove('hidden');
+
+    // Simulate AI response after a delay
+    setTimeout(() => {
+        loading.classList.add('hidden');
+        // Simple response logic - in a real app, this would call an API
+        const response = generateAIResponse(message);
+        addMessageToChat(response, 'ai');
+    }, 1000);
+}
+
+function addMessageToChat(message, sender) {
+    const messagesContainer = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+    
+    const bubble = document.createElement('div');
+    bubble.className = `chat-message-bubble ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+    bubble.textContent = message;
+    
+    messageDiv.appendChild(bubble);
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function generateAIResponse(message) {
+    // Simple keyword-based responses
+    const lowerMessage = message.toLowerCase();
+    
+    if (lowerMessage.includes('hola') || lowerMessage.includes('hi') || lowerMessage.includes('hello')) {
+        return '¡Hola! ¿En qué puedo ayudarte con Python hoy?';
+    } else if (lowerMessage.includes('nivel') || lowerMessage.includes('lección')) {
+        return 'Actualmente estás en el nivel ' + (currentLevel + 1) + '. ¿Necesitas ayuda con algún concepto específico?';
+    } else if (lowerMessage.includes('variable') || lowerMessage.includes('variables')) {
+        return 'Las variables en Python son contenedores para almacenar datos. Se crean simplemente asignando un valor: nombre = "Ana", edad = 25.';
+    } else if (lowerMessage.includes('función') || lowerMessage.includes('funciones')) {
+        return 'Las funciones en Python se definen con "def". Pueden recibir parámetros y devolver valores con "return".';
+    } else if (lowerMessage.includes('lista') || lowerMessage.includes('listas')) {
+        return 'Las listas en Python son colecciones ordenadas y mutables. Se crean con corchetes: frutas = ["manzana", "banana"].';
+    } else if (lowerMessage.includes('diccionario') || lowerMessage.includes('diccionarios')) {
+        return 'Los diccionarios almacenan pares clave-valor. Se crean con llaves: persona = {"nombre": "Ana", "edad": 25}.';
+    } else if (lowerMessage.includes('error') || lowerMessage.includes('problema')) {
+        return 'Si tienes un error, revisa la sintaxis y asegúrate de que todas las variables estén definidas. ¿Puedes describir el problema con más detalle?';
+    } else {
+        return 'Interesante pregunta sobre Python. ¿Podrías ser más específico para que pueda ayudarte mejor?';
+    }
+}
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', () => { 
+    loadProgress(); 
+    renderLevelSelection(); 
+    showPanel('levelSelection'); 
+    lucide.createIcons();
+});
+</script>
+
+<!-- Prism.js core and languages -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+</body>
+</html>

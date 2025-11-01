@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de CSS - Code Lingua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+     :root {
+         --background: #1a1b26;
+         --foreground: #a9b1d6;
+         --card-background: #24283b;
+         --border: #414868;
+         --accent: #7aa2f7;
+         --accent-dark: #5a7edb;
+         --green: #9ece6a;
+         --yellow: #e0af68;
+         --red: #f7768e;
+         --font-sans: 'Inter', sans-serif;
+         --font-mono: 'JetBrains Mono', monospace;
+     }
+
+     body {
+         color: var(--foreground);
+         font-family: var(--font-sans);
+         margin: 0;
+         padding: 0;
+         position: relative;
+         overflow-x: hidden;
+     }
+
+     /* Fondo animado */
+     .background-container {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         z-index: -1;
+         transition: opacity 0.5s ease;
+     }
+
+     .background-day, .background-night {
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-size: cover;
+         background-position: center;
+         opacity: 0;
+         transition: opacity 1s ease;
+     }
+
+     .background-day {
+         background-image: url('https://i.pinimg.com/originals/71/f1/b9/71f1b924a56150104ec16828f2d31b7f.gif');
+     }
+
+     .background-night {
+         background-image: url('https://i.pinimg.com/originals/4c/23/98/4c2398e6be397bb08b5cb70b2192d730.gif');
+     }
+
+     .dark .background-night {
+         opacity: 1;
+     }
+
+     .background-day {
+         opacity: 1;
+     }
+
+     .content-box {
+         background-color: rgba(36, 40, 59, 0.85);
+         border: 1px solid var(--border);
+         border-radius: 15px;
+         padding: 2rem;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+         backdrop-filter: blur(10px);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         min-height: calc(100vh - 4rem);
+         margin: 2rem;
+     }
+
+     /* Index Page Styles */
+     .main-container {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         min-height: calc(100vh - 4rem);
+         text-align: center;
+     }
+
+     .main-title {
+         font-size: 5rem;
+         font-weight: bold;
+         color: var(--accent);
+         text-shadow: 0 0 15px var(--accent);
+         margin-bottom: 1rem;
+     }
+
+     .main-subtitle {
+         font-size: 1.5rem;
+         margin-bottom: 3rem;
+         max-width: 600px;
+     }
+
+     .course-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+         gap: 2.5rem;
+         width: 100%;
+         max-width: 1400px;
+         padding: 2rem 0;
+         justify-items: center;
+     }
+
+     .course-card-link {
+         text-decoration: none;
+     }
+
+     .course-card {
+         background: linear-gradient(135deg, var(--card-background) 0%, rgba(65, 72, 104, 0.5) 100%);
+         border: 1px solid var(--border);
+         border-radius: 20px;
+         padding: 2.5rem;
+         transition: all 0.4s ease;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         gap: 1.5rem;
+         position: relative;
+         overflow: hidden;
+     }
+
+     .course-card::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         background: linear-gradient(135deg, rgba(122, 162, 247, 0.1) 0%, rgba(158, 206, 106, 0.1) 100%);
+         opacity: 0;
+         transition: opacity 0.4s ease;
+         border-radius: 20px;
+     }
+
+     .course-card:hover {
+         transform: translateY(-15px) scale(1.05);
+         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(122, 162, 247, 0.3);
+         border-color: var(--accent);
+     }
+
+     .course-card:hover::before {
+         opacity: 1;
+     }
+
+     .course-icon {
+         font-size: 4rem;
+         color: var(--accent);
+         transition: transform 0.3s ease, color 0.3s ease;
+         z-index: 1;
+     }
+
+     .course-card:hover .course-icon {
+         transform: scale(1.1);
+         color: var(--yellow);
+     }
+
+     .course-title {
+         font-size: 1.5rem;
+         font-weight: 600;
+         color: var(--foreground);
+         z-index: 1;
+         transition: color 0.3s ease;
+     }
+
+     .course-card:hover .course-title {
+         color: var(--yellow);
+     }
+
+     .course-description {
+         color: var(--foreground);
+         opacity: 0.7;
+         z-index: 1;
+         transition: opacity 0.3s ease;
+     }
+
+     .course-card:hover .course-description {
+         opacity: 1;
+     }
+
+     /* Course Page Styles */
+     .panel {
+         display: none;
+         animation: fadeIn 0.5s ease;
+         width: 100%;
+     }
+
+     .panel.active {
+         display: flex;
+     }
+
+     @keyframes fadeIn {
+         from {
+             opacity: 0;
+             transform: scale(0.98);
+         }
+         to {
+             opacity: 1;
+             transform: scale(1);
+         }
+     }
+
+     .code-block {
+        background-color: #1a1b26; /* Tokyo Night background */
+        border: 1px solid #414868; /* Tokyo Night border */
+        color: #a9b1d6; /* Tokyo Night foreground */
+        font-family: var(--font-mono);
+        border-radius: 8px;
+        margin-top: 1rem;
+        overflow: hidden; /* Ensures the inner content respects the border radius */
+     }
+
+     .code-block-header {
+         background-color: var(--border);
+         padding: 0.5rem 1rem;
+         display: flex;
+         align-items: center;
+         gap: 0.5rem;
+     }
+
+     .code-block-header span {
+         width: 12px;
+         height: 12px;
+         border-radius: 50%;
+     }
+
+     .code-block-header .bg-red-500 { background-color: var(--red); }
+     .code-block-header .bg-yellow-500 { background-color: var(--yellow); }
+     .code-block-header .bg-green-500 { background-color: var(--green); }
+
+     pre {
+         margin: 0;
+         padding: 1rem;
+         white-space: pre-wrap;
+         word-wrap: break-word;
+     }
+
+     .code-block .language-html .tag,
+     .code-block .language-css .at-rule,
+     .code-block .language-javascript .keyword {
+         color: #bb9af7; /* Purple */
+     }
+
+     .code-block .language-html .string,
+     .code-block .language-css .string,
+     .code-block .language-javascript .string {
+         color: #9ece6a; /* Green */
+     }
+
+     .code-block .language-css .property,
+     .code-block .language-javascript .property {
+         color: #7aa2f7; /* Blue */
+     }
+
+     .code-block .language-html .comment,
+     .code-block .language-css .comment,
+     .code-block .language-javascript .comment {
+         color: #565f89; /* Comment */
+     }
+
+     .code-block .language-css .value {
+         color: #ff9e64; /* Orange */
+     }
+
+     .code-block .language-javascript .function {
+         color: #7dcfff; /* Cyan */
+     }
+
+     .code-block .language-javascript .number {
+         color: #ff9e64; /* Orange */
+     }
+
+     .code-block .language-html .attr-name,
+     .code-block .language-css .rule {
+        color: #f7768e; /* Red */
+     }
+
+     .code-block .language-javascript .console,
+     .code-block .language-javascript .class-name{
+        color: #e0af68; /* Yellow */
+     }
+
+     .btn-primary {
+         background-color: var(--accent);
+         color: white;
+         padding: 0.75rem 1.5rem;
+         border-radius: 8px;
+         font-weight: 600;
+         border: none;
+         cursor: pointer;
+         transition: background-color 0.2s;
+     }
+
+     .btn-primary:hover {
+         background-color: var(--accent-dark);
+     }
+
+     .btn-primary:disabled {
+         opacity: 0.5;
+         cursor: not-allowed;
+     }
+
+     .quiz-option {
+         border: 2px solid var(--border);
+         background-color: transparent;
+         color: var(--foreground);
+         padding: 1rem;
+         border-radius: 8px;
+         cursor: pointer;
+         transition: all 0.2s;
+         text-align: left;
+         width: 100%;
+         user-select: none;
+     }
+
+     .quiz-option:hover:not(.disabled) {
+         border-color: var(--accent);
+         background-color: rgba(122, 162, 247, 0.1);
+     }
+
+     .quiz-option.correct {
+         border-color: var(--green);
+         background-color: rgba(158, 206, 106, 0.1);
+         color: var(--green);
+     }
+
+     .quiz-option.incorrect {
+         border-color: var(--red);
+         background-color: rgba(247, 118, 142, 0.1);
+         color: var(--red);
+     }
+
+     .quiz-option.disabled {
+         pointer-events: none;
+         opacity: 0.7;
+     }
+
+     .level-node {
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         position: relative;
+         cursor: pointer;
+     }
+
+     .level-icon-wrapper {
+         width: 64px;
+         height: 64px;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         border: 3px solid;
+         transition: all 0.3s ease;
+     }
+
+     .level-number {
+         margin-top: 8px;
+         font-weight: 600;
+         font-size: 0.9rem;
+     }
+
+     .level-node.locked .level-icon-wrapper {
+         border-color: var(--border);
+         color: var(--border);
+         background-color: transparent;
+     }
+
+     .level-node.unlocked .level-icon-wrapper {
+         border-color: var(--accent);
+         color: var(--accent);
+     }
+
+     .level-node.unlocked:hover .level-icon-wrapper {
+         background-color: var(--accent);
+         color: var(--card-background);
+         transform: scale(1.1);
+     }
+
+     .level-node.completed .level-icon-wrapper {
+         border-color: var(--green);
+         background-color: var(--green);
+         color: var(--card-background);
+     }
+
+     #level-grid {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+         gap: 32px 16px;
+         width: 100%;
+         max-width: 60rem;
+         margin: 0 auto;
+     }
+
+     .progress-bar-bg {
+         background-color: var(--border);
+         border-radius: 9999px;
+         height: 0.625rem;
+     }
+
+     .progress-bar-fill {
+         background-color: var(--accent);
+         height: 0.625rem;
+         border-radius: 9999px;
+     }
+
+     .hidden {
+         display: none;
+     }
+
+     /* Estilos para el contenido de la lección */
+     .lesson-content h3 {
+         color: var(--accent);
+         margin-top: 1.5rem;
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content ul, .lesson-content ol {
+         margin-left: 1.5rem;
+         margin-bottom: 1rem;
+     }
+
+     .lesson-content li {
+         margin-bottom: 0.5rem;
+     }
+
+     .lesson-content code {
+         background-color: rgba(122, 162, 247, 0.1);
+         color: var(--accent);
+         padding: 0.2rem 0.4rem;
+         border-radius: 4px;
+         font-family: var(--font-mono);
+         font-size: 0.9em;
+     }
+
+     .lesson-content strong {
+         color: var(--yellow);
+     }
+
+     .lesson-content p {
+         margin-bottom: 1rem;
+         line-height: 1.6;
+     }
+
+     /* Chat Styles */
+     #chat-toggle-btn {
+         background-color: var(--yellow) !important;
+         color: var(--card-background) !important;
+         border: none !important;
+         box-shadow: 0 4px 12px rgba(224, 175, 104, 0.3) !important;
+     }
+
+     #chat-toggle-btn:hover {
+         background-color: var(--accent) !important;
+         transform: scale(1.1) !important;
+         box-shadow: 0 6px 16px rgba(224, 175, 104, 0.4) !important;
+     }
+
+     #chat-modal {
+         background-color: var(--card-background) !important;
+         border: 1px solid var(--border) !important;
+         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+     }
+
+     #chat-messages {
+         scrollbar-width: thin;
+         scrollbar-color: var(--border) transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar {
+         width: 6px;
+     }
+
+     #chat-messages::-webkit-scrollbar-track {
+         background: transparent;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb {
+         background-color: var(--border);
+         border-radius: 3px;
+     }
+
+     #chat-messages::-webkit-scrollbar-thumb:hover {
+         background-color: var(--accent);
+     }
+
+     #chat-input {
+         background-color: var(--background) !important;
+         border: 1px solid var(--border) !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-input:focus {
+         outline: none !important;
+         border-color: var(--accent) !important;
+         box-shadow: 0 0 0 2px rgba(122, 162, 247, 0.2) !important;
+     }
+
+     #chat-send-btn {
+         background-color: var(--accent) !important;
+         border: none !important;
+     }
+
+     #chat-send-btn:hover:not(:disabled) {
+         background-color: var(--accent-dark) !important;
+     }
+
+     #chat-loading {
+         color: var(--yellow) !important;
+     }
+
+     .chat-message-bubble {
+         max-width: 85% !important;
+         padding: 0.75rem !important;
+         border-radius: 12px !important;
+         font-size: 0.875rem !important;
+         line-height: 1.4 !important;
+         word-wrap: break-word !important;
+     }
+
+     .user-message {
+         background-color: var(--accent) !important;
+         color: white !important;
+         margin-left: auto !important;
+     }
+
+     .ai-message {
+         background-color: var(--border) !important;
+         color: var(--foreground) !important;
+         margin-right: auto !important;
+     }
+
+     /* Responsive Chat */
+     @media (max-width: 640px) {
+         #chat-modal {
+             width: 95% !important;
+             height: 400px !important;
+             bottom: 80px !important;
+             right: 2.5% !important;
+             left: 2.5% !important;
+         }
+
+         .chat-message-bubble {
+             max-width: 90% !important;
+             font-size: 0.8rem !important;
+         }
+     }
+
+     @media (min-width: 641px) {
+         #chat-modal {
+             width: 320px !important;
+             height: 450px !important;
+             bottom: 80px !important;
+             right: 24px !important;
+         }
+     }
+
+     /* Asegurar que el modal se oculte correctamente */
+     #chat-modal.hidden {
+         display: none !important;
+     }
+
+     /* Mejorar la funcionalidad del botón de cierre */
+     #chat-close-btn {
+         cursor: pointer !important;
+         padding: 8px !important;
+         border-radius: 6px !important;
+         transition: all 0.2s ease !important;
+         color: var(--foreground) !important;
+     }
+
+     #chat-close-btn:hover {
+         background-color: rgba(255, 255, 255, 0.1) !important;
+         transform: scale(1.1) !important;
+     }
+
+     /* Header del chat mejorado */
+     #chat-modal header {
+         background-color: rgba(26, 27, 38, 0.9) !important;
+         backdrop-filter: blur(10px) !important;
+     }
+
+    /* Prism.js Tokyo Night inspired theme */
+    /* Base from Prism default, colors adapted to Tokyo Night */
+    code[class*="language-"], pre[class*="language-"] {
+        color: #c0caf5;
+        background: #1a1b26;
+        text-shadow: none;
+        font-family: "JetBrains Mono", Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        direction: ltr;
+        text-align: left;
+        white-space: pre;
+        word-spacing: normal;
+        word-break: normal;
+        tab-size: 2;
+        hyphens: none;
+    }
+
+    pre[class*="language-"] {
+        padding: 1rem;
+        margin: 0;
+        overflow: auto;
+        border-radius: 10px;
+        border: 1px solid #414868;
+        background: #1e1e2e;
+    }
+
+    :not(pre) > code[class*="language-"] {
+        padding: .15rem .35rem;
+        border-radius: .35rem;
+        background: rgba(122,162,247,.12);
+        color: #7aa2f7;
+        border: 1px solid #414868;
+    }
+
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+        color: #565f89;
+    }
+
+    .token.punctuation { color: #c0caf5; }
+
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted {
+        color: #ff9e64;
+    }
+
+    .token.selector,
+    .token.attr-name,
+    .token.string,
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+        color: #9ece6a;
+    }
+
+    .token.operator,
+    .token.entity,
+    .token.url,
+    .language-css .token.string,
+    .style .token.string {
+        color: #c0caf5;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword { color: #bb9af7; }
+
+    .token.function,
+    .token.class-name { color: #7aa2f7; }
+
+    .token.regex,
+    .token.important,
+    .token.variable { color: #e0af68; }
+
+    .token.bold { font-weight: bold; }
+    .token.italic { font-style: italic; }
+
+    .token.entity { cursor: help; }
+
+    /***** Line numbers plugin *****/
+    pre.line-numbers {
+        position: relative;
+        padding-left: 3.2em;
+        counter-reset: linenumber;
+    }
+    pre.line-numbers > code { position: relative; }
+
+    .line-numbers .line-numbers-rows {
+        position: absolute;
+        pointer-events: none;
+        top: 0; left: 0;
+        width: 3em;
+        border-right: 1px solid #2b3050;
+        background: #1a1b26;
+        user-select: none;
+    }
+
+    .line-numbers-rows > span {
+        display: block;
+        counter-increment: linenumber;
+    }
+
+    .line-numbers-rows > span:before {
+        content: counter(linenumber);
+        display: block;
+        padding: 0 .8em 0 .6em;
+        color: #565f89;
+        text-align: right;
+    }
+
+    /***** Toolbar plugin *****/
+    .prism-toolbar {
+        position: absolute;
+        top: .4rem;
+        right: .4rem;
+    }
+    .prism-toolbar button, .prism-toolbar span {
+        background: #24283b;
+        color: #a9b1d6;
+        border: 1px solid #414868;
+        border-radius: 6px;
+        padding: .25rem .5rem;
+        font-size: .75rem;
+    }
+    .prism-toolbar button:hover { background: #2b3050; }
+    </style>
+</head>
+
+<body>
+    
+    <!-- Fondo animado -->
+    <div class="background-container">
+        <div class="background-day"></div>
+        <div class="background-night"></div>
+    </div>
+    <div class="content-box">
+        <div id="level-selection-panel" class="panel active flex-col items-center justify-center p-8">
+            <a href="index.html" class="absolute top-6 left-6 flex items-center gap-2 text-sm hover:underline" style="color: var(--accent-color);"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver al Menú</a>
+            <button id="theme-toggle" class="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-700 transition-colors">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+            </button>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--accent-color);">Curso de CSS</h1>
+            <p class="mb-12">Selecciona un nivel para empezar a dar vida y estilo a la web.</p>
+            <div id="level-grid"></div>
+        </div>
+        <div id="lesson-panel" class="panel flex-col p-4 md:p-8">
+            <div class="flex-grow w-full max-w-4xl mx-auto flex flex-col">
+                <header class="flex items-center justify-between mb-4">
+                    <h2 id="lesson-title" class="text-2xl md:text-3xl font-bold"></h2>
+                    <button id="close-lesson-btn" class="p-2 rounded-full hover:bg-gray-700">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </header>
+                <div class="w-full progress-bar-bg rounded-full h-2.5 mb-6">
+                    <div id="lesson-progress" class="progress-bar-fill h-2.5 rounded-full" style="width: 10%;"></div>
+                </div>
+                <div id="lesson-content" class="flex-grow prose prose-invert max-w-none prose-p:text-lg prose-headings:text-white prose-strong:text-white overflow-y-auto"></div>
+                <script>
+                  // Re-highlight when lesson content changes
+                  const observer = new MutationObserver(() => {
+                    requestAnimationFrame(() => Prism.highlightAll());
+                  });
+                  observer.observe(document, { subtree: true, childList: true });
+                </script>
+                <footer class="flex justify-between items-center mt-6">
+                    <button id="prev-btn" class="btn-primary" disabled>Anterior</button>
+                    <span id="lesson-step" class="font-mono">1 / 10</span>
+                    <button id="next-btn" class="btn-primary">Siguiente</button>
+                </footer>
+            </div>
+        </div>
+        <div id="quiz-panel" class="panel flex-col items-center justify-center p-4">
+            <div class="w-full max-w-2xl">
+                <header class="flex justify-between items-center mb-6">
+                    <h2 id="quiz-level-title" class="text-2xl font-bold">Quiz - Nivel 1</h2>
+                    <span id="quiz-progress" class="font-mono text-lg">1/10</span>
+                </header>
+                <p id="quiz-question" class="text-xl md:text-2xl text-center mb-8"></p>
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+        <div id="results-panel" class="panel flex-col items-center justify-center text-center p-4">
+            <i id="results-icon" class="w-24 h-24 mb-6"></i>
+            <h2 id="results-title" class="text-4xl font-bold mb-4"></h2>
+            <p id="results-score" class="text-2xl mb-2"></p>
+            <p id="results-message" class="mb-8"></p>
+            <div class="flex gap-4">
+                <button id="retry-lesson-btn" class="btn-primary">Repetir Lección</button>
+                <button id="next-level-btn" class="btn-primary hidden">Siguiente Nivel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button id="chat-toggle-btn" class="fixed bottom-6 right-6 p-4 rounded-full shadow-xl z-50 transition-all duration-300 transform hover:scale-110" style="background-color: var(--yellow); color: var(--card-background);">
+        <i data-lucide="message-square" class="w-7 h-7"></i>
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed bottom-20 right-6 w-80 h-[450px] rounded-xl shadow-2xl z-50 flex flex-col hidden" style="background-color: var(--card-background); border: 1px solid var(--border);">
+        <!-- Chat Header -->
+        <header class="p-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+            <div class="flex items-center">
+                <i data-lucide="sparkles" class="w-5 h-5 mr-2" style="color: var(--yellow);"></i>
+                <h3 class="font-semibold text-lg" style="color: var(--accent);">Asistente de Código</h3>
+            </div>
+            <button id="chat-close-btn" class="p-1 rounded-full hover:bg-gray-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-messages" class="flex-grow p-3 overflow-y-auto space-y-3">
+            <!-- Mensaje de Bienvenida de la IA -->
+            <div class="flex justify-start">
+                <div class="ai-message chat-message-bubble">
+                    Hola. Soy tu Asistente de Código. Pregunta sobre el contenido, la estructura o las propiedades de CSS que hemos visto en el curso.
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="p-3 border-t" style="border-color: var(--border);">
+            <div class="flex gap-2">
+                <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." class="flex-grow p-2 rounded-lg text-sm focus:ring-0" style="background-color: var(--background); border: 1px solid var(--border); color: var(--foreground);" onkeydown="if(event.key === 'Enter') document.getElementById('chat-send-btn').click()">
+                <button id="chat-send-btn" class="p-2 rounded-lg transition-colors disabled:opacity-50" style="background-color: var(--accent); color: white;">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="chat-loading" class="text-xs text-center mt-1 hidden" style="color: var(--yellow);">Analizando la estructura...</p>
+        </div>
+    </div>
+
+    <script>
+    // --- DATOS DEL CURSO ---
+    const courseData = [
+        { // Nivel 1
+            title: "Dando Estilo a la Web",
+            lesson: [
+                { title: "¿Qué es CSS?", content: `<p>CSS significa <strong>Cascading Style Sheets</strong>. Si HTML es el esqueleto, CSS es la ropa, el peinado y el maquillaje. Se encarga de todo el aspecto visual.</p>`},
+                { title: "Sintaxis: Selector y Declaración", content: `<p>Una regla CSS consta de un <strong>selector</strong> (a qué elemento aplicamos el estilo) y un <strong>bloque de declaración</strong> (qué estilos aplicamos).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">h1 { /* Selector */
+  color: blue; /* Declaración */
+  font-size: 24px; /* Declaración */
+}</code></pre></div><p>Esta regla hace que todos los <code>&lt;h1&gt;</code> de la página sean azules y de 24px.</p>` },
+                { title: "Tres Formas de Usar CSS", content: `<p>Puedes aplicar CSS de tres maneras: <strong>en línea</strong> (con el atributo <code>style</code>), <strong>interno</strong> (con la etiqueta <code>&lt;style&gt;</code> en el <code>&lt;head&gt;</code>) o <strong>externo</strong> (en un archivo <code>.css</code> separado). En este curso nos enfocaremos en el interno.</p>` },
+                { title: "Colores", content: `<p>Puedes definir colores por su nombre (<code>red</code>), en hexadecimal (<code>#FF0000</code>) o con RGB (<code>rgb(255, 0, 0)</code>). La propiedad para el color del texto es <code>color</code>.</p>` },
+                { title: "Fondos", content: `<p>Para cambiar el color de fondo de un elemento, usas la propiedad <code>background-color</code>.</p>` },
+                { title: "Selectores de Clase", content: `<p>Para aplicar un estilo a elementos específicos, usas <strong>clases</strong>. En HTML: <code>&lt;p class="destacado"&gt;...&lt;/p&gt;</code>. En CSS, seleccionas la clase con un punto: <code>.destacado { color: orange; }</code></p>` },
+                { title: "Selectores de ID", content: `<p>Un <strong>ID</strong> es un identificador único para un solo elemento. En HTML: <code>&lt;div id="menu-principal"&gt;...&lt;/div&gt;</code>. En CSS, lo seleccionas con una almohadilla: <code>#menu-principal { background-color: #333; }</code>. ¡Un ID solo se puede usar una vez por página!</p>` },
+                { title: "Comentarios en CSS", content: `<p>Al igual que en HTML, puedes dejar comentarios que el navegador ignorará. En CSS, se escriben entre <code>/*</code> y <code>*/</code>. Ejemplo: <code>/* Esto es un comentario */</code></p>` },
+                { title: "La Cascada", content: `<p>El nombre "Cascading" (en cascada) es importante. Significa que los estilos se aplican en un orden de prioridad. Por ejemplo, un estilo de ID es más específico y "gana" a un estilo de clase si ambos apuntan al mismo elemento.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Ya sabes cómo aplicar estilos básicos, seleccionar elementos de diferentes maneras y entiendes el principio de la cascada. ¡Demuéstralo en el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué significa CSS?", options: ["Cascading Style Sheets", "Creative Style System", "Computer Styling Syntax"], answer: "Cascading Style Sheets" },
+                { question: "¿Qué propiedad cambia el color del texto?", options: ["background-color", "font-color", "color"], answer: "color" },
+                { question: "¿Qué símbolo se usa para seleccionar una clase?", options: ["# (almohadilla)", ". (punto)", "* (asterisco)"], answer: ". (punto)" },
+                { question: "¿Qué símbolo se usa para seleccionar un ID?", options: ["# (almohadilla)", ". (punto)", "& (ampersand)"], answer: "# (almohadilla)" },
+                { question: "¿Cuántas veces se puede usar el mismo ID en una página HTML?", options: ["Infinitas", "Tantas como clases", "Solo una vez"], answer: "Solo una vez" },
+                { question: "¿Cuál es la forma correcta de escribir un comentario en CSS?", options: ["// comentario", "<!-- comentario -->", "/* comentario */"], answer: "/* comentario */" },
+                { question: "La 'C' en CSS se refiere a...", options: ["Color", "Cascada", "Creatividad"], answer: "Cascada" },
+                { question: "¿Qué es 'h1' en la regla 'h1 { color: red; }'?", options: ["Propiedad", "Valor", "Selector"], answer: "Selector" },
+                { question: "¿Qué es '{ color: red; }' en la misma regla?", options: ["Bloque de declaración", "Selector", "Atributo"], answer: "Bloque de declaración" },
+                { question: "¿Qué propiedad cambia el color de fondo?", options: ["color", "background-color", "fill-color"], answer: "background-color" },
+            ]
+        },
+        { // Nivel 2
+            title: "Selectores Avanzados",
+            lesson: [
+                { title: "Selectores de Atributo", content: `<p>Los selectores de atributo permiten seleccionar elementos basados en sus atributos. Por ejemplo, <code>[type="text"]</code> selecciona todos los inputs de tipo texto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">input[type="email"] { border: 2px solid blue; }</code></pre></div>` },
+                { title: "Selectores de Pseudo-clase", content: `<p>Las pseudo-clases permiten seleccionar elementos en estados específicos, como <code>:hover</code>, <code>:focus</code>, <code>:nth-child()</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">button:hover { background-color: lightblue; }</code></pre></div>` },
+                { title: "Selectores de Pseudo-elemento", content: `<p>Los pseudo-elementos permiten seleccionar partes específicas de un elemento, como <code>::before</code>, <code>::after</code>, <code>::first-letter</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">p::first-letter { font-size: 2em; }</code></pre></div>` },
+                { title: "Selectores Combinadores", content: `<p>Los combinadores permiten seleccionar elementos basados en su relación con otros. Incluyen descendiente (<code> </code>), hijo directo (<code>></code>), hermano adyacente (<code>+</code>) y hermano general (<code>~</code>).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div > p { color: red; } /* Solo párrafos hijos directos de div */</code></pre></div>` },
+                { title: "Selectores de Grupo", content: `<p>Puedes agrupar selectores separados por comas para aplicar el mismo estilo a múltiples elementos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">h1, h2, h3 { font-weight: bold; }</code></pre></div>` },
+                { title: "Especificidad de Selectores", content: `<p>La especificidad determina qué regla CSS se aplica cuando hay conflictos. ID > Clase > Elemento.</p>` },
+                { title: "Selectores Universales", content: `<p>El selector universal <code>*</code> selecciona todos los elementos. Se usa con cuidado para resetear estilos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">* { margin: 0; padding: 0; }</code></pre></div>` },
+                { title: "Selectores de Negación", content: `<p>El selector <code>:not()</code> selecciona elementos que NO coinciden con el selector dentro de los paréntesis.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">p:not(.especial) { color: gray; }</code></pre></div>` },
+                { title: "Selectores de Nth-child", content: `<p><code>:nth-child()</code> selecciona elementos basados en su posición entre hermanos. Puede usar números, palabras clave o fórmulas.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">li:nth-child(odd) { background-color: lightgray; }</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Has dominado los selectores avanzados. ¡Pon a prueba tus conocimientos!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué selector selecciona elementos con un atributo específico?", options: ["[atributo]", ":atributo", ".atributo", "#atributo"], answer: "[atributo]" },
+                { question: "¿Cuál es la pseudo-clase para cuando el mouse está sobre un elemento?", options: [":active", ":hover", ":focus", ":visited"], answer: ":hover" },
+                { question: "¿Qué pseudo-elemento selecciona la primera letra de un texto?", options: ["::first-line", "::first-letter", "::before", "::after"], answer: "::first-letter" },
+                { question: "¿Qué combinador selecciona hijos directos?", options: [" ", ">", "+", "~"], answer: ">" },
+                { question: "¿Cómo agrupas selectores para aplicar el mismo estilo?", options: ["Con espacios", "Con comas", "Con puntos", "Con almohadillas"], answer: "Con comas" },
+                { question: "¿Qué tiene mayor especificidad?", options: ["Selector de elemento", "Selector de clase", "Selector de ID", "Selector universal"], answer: "Selector de ID" },
+                { question: "¿Qué hace el selector universal?", options: ["Selecciona todos los elementos", "Selecciona el primer elemento", "Selecciona elementos universales", "No existe"], answer: "Selecciona todos los elementos" },
+                { question: "¿Qué selector niega una condición?", options: [":not()", ":none", ":except", ":without"], answer: ":not()" },
+                { question: "¿Qué hace :nth-child(2n+1)?", options: ["Selecciona pares", "Selecciona impares", "Selecciona múltiplos de 2", "Selecciona el primero"], answer: "Selecciona impares" },
+                { question: "¿Cuál es la especificidad más baja?", options: ["ID", "Clase", "Elemento", "Universal"], answer: "Universal" }
+            ]
+        },
+        { // Nivel 3
+            title: "El Modelo de Caja",
+            lesson: [
+                { title: "Entendiendo el Box Model", content: `<p>Cada elemento HTML es una caja rectangular. El box model consta de contenido, padding, border y margin.</p>` },
+                { title: "Contenido (Content)", content: `<p>Es el área donde se muestra el texto o imagen del elemento. Se controla con <code>width</code> y <code>height</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { width: 200px; height: 100px; }</code></pre></div>` },
+                { title: "Padding", content: `<p>Espacio entre el contenido y el borde. Puede ser uniforme o individual para cada lado.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { padding: 10px 20px; } /* arriba/abajo, izquierda/derecha */</code></pre></div>` },
+                { title: "Border", content: `<p>El borde rodea el padding. Puede tener ancho, estilo y color.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { border: 2px solid black; }</code></pre></div>` },
+                { title: "Margin", content: `<p>Espacio exterior alrededor del borde. Controla el espacio entre elementos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { margin: 0 auto; } /* Centrado horizontal */</code></pre></div>` },
+                { title: "Box-sizing", content: `<p>Por defecto, width/height incluyen solo el contenido. Con <code>box-sizing: border-box</code>, incluyen padding y border.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">* { box-sizing: border-box; }</code></pre></div>` },
+                { title: "Colapso de Margins", content: `<p>Cuando dos elementos verticales tienen margins, estos se colapsan al mayor de los dos.</p>` },
+                { title: "Overflow", content: `<p>Controla qué pasa cuando el contenido es más grande que el contenedor: <code>visible</code>, <code>hidden</code>, <code>scroll</code>, <code>auto</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { overflow: auto; }</code></pre></div>` },
+                { title: "Border-radius", content: `<p>Redondea las esquinas del borde.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { border-radius: 10px; }</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>El modelo de caja es fundamental. ¡Demuestra que lo dominas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué no forma parte del box model?", options: ["Content", "Padding", "Border", "Background"], answer: "Background" },
+                { question: "¿Qué propiedad controla el espacio interior?", options: ["Margin", "Padding", "Border", "Content"], answer: "Padding" },
+                { question: "¿Qué hace box-sizing: border-box?", options: ["Incluye padding en width", "Excluye border de width", "Centra el elemento", "Oculta el contenido"], answer: "Incluye padding en width" },
+                { question: "¿Qué sucede con margins verticales adyacentes?", options: ["Se suman", "Se colapsan", "Se ignoran", "Se dividen"], answer: "Se colapsan" },
+                { question: "¿Qué valor de overflow muestra barras de scroll cuando es necesario?", options: ["visible", "hidden", "scroll", "auto"], answer: "auto" },
+                { question: "¿Qué propiedad redondea las esquinas?", options: ["border-radius", "corner-radius", "round-corners", "edge-radius"], answer: "border-radius" },
+                { question: "¿Cuál es el orden del box model de dentro hacia afuera?", options: ["Content, Padding, Border, Margin", "Margin, Border, Padding, Content", "Padding, Content, Border, Margin", "Border, Margin, Content, Padding"], answer: "Content, Padding, Border, Margin" },
+                { question: "¿Qué hace margin: 0 auto?", options: ["Centra verticalmente", "Centra horizontalmente", "Resetea margins", "Auto-ajusta"], answer: "Centra horizontalmente" },
+                { question: "¿Qué incluye el width por defecto?", options: ["Solo content", "Content + padding", "Content + padding + border", "Todo menos margin"], answer: "Solo content" },
+                { question: "¿Qué propiedad controla el ancho del borde?", options: ["border-width", "border-size", "border-thickness", "border-dimension"], answer: "border-width" }
+            ]
+        },
+        { // Nivel 4
+            title: "Unidades y Medidas",
+            lesson: [
+                { title: "Unidades Absolutas", content: `<p>Unidades fijas: px (píxeles), pt (puntos), pc (picas), in (pulgadas), cm (centímetros), mm (milímetros).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { font-size: 12pt; width: 2in; }</code></pre></div>` },
+                { title: "Unidades Relativas", content: `<p>Unidades que dependen de otros valores: em (relativo al font-size del elemento), rem (relativo al font-size de root), % (porcentaje).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">p { font-size: 1.2em; } /* 1.2 veces el font-size heredado */</code></pre></div>` },
+                { title: "Unidades de Viewport", content: `<p>Relativas al tamaño de la ventana: vw (1% del ancho), vh (1% del alto), vmin, vmax.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { width: 50vw; height: 100vh; }</code></pre></div>` },
+                { title: "Unidades de Línea", content: `<p>lh (altura de línea), rlh (altura de línea de root).</p>` },
+                { title: "Unidades de Fuente", content: `<p>ex (altura de la x minúscula), ch (ancho del 0).</p>` },
+                { title: "Cuándo Usar Cada Una", content: `<p>Usa px para bordes finos, em/rem para texto responsivo, % para layouts fluidos, vw/vh para fullscreen.</p>` },
+                { title: "Calc() para Cálculos", content: `<p>Permite hacer cálculos matemáticos en CSS.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { width: calc(100% - 20px); }</code></pre></div>` },
+                { title: "Min() y Max()", content: `<p>Eligen el mínimo o máximo de una lista de valores.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { width: min(50%, 300px); }</code></pre></div>` },
+                { title: "Clamp() para Rangos", content: `<p>Establece un valor entre min y max, ideal para font-sizes responsivos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">p { font-size: clamp(1rem, 2vw, 2rem); }</code></pre></div>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las unidades correctas hacen la diferencia. ¡A probar tus conocimientos!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué unidad es absoluta?", options: ["em", "rem", "%", "px"], answer: "px" },
+                { question: "¿Qué significa 1em?", options: ["Font-size del elemento", "Font-size de root", "100% del contenedor", "1 píxel"], answer: "Font-size del elemento" },
+                { question: "¿Qué hace 50vw?", options: ["50% del ancho de viewport", "50% del alto de viewport", "50 píxeles", "50% del elemento padre"], answer: "50% del ancho de viewport" },
+                { question: "¿Cuál es mejor para texto responsivo?", options: ["px", "em", "in", "pt"], answer: "em" },
+                { question: "¿Qué permite calc()?", options: ["Calcular colores", "Hacer matemáticas", "Crear variables", "Animar"], answer: "Hacer matemáticas" },
+                { question: "¿Qué hace min(50%, 300px)?", options: ["Elige 50%", "Elige 300px", "El menor de los dos", "El mayor de los dos"], answer: "El menor de los dos" },
+                { question: "¿Para qué es útil clamp()?", options: ["Colores", "Font-sizes responsivos", "Animaciones", "Layouts"], answer: "Font-sizes responsivos" },
+                { question: "¿Qué unidad es relativa al font-size de root?", options: ["em", "rem", "%", "vw"], answer: "rem" },
+                { question: "¿Qué es 1% en viewport?", options: ["1vw o 1vh", "1px", "1em", "1rem"], answer: "1vw o 1vh" },
+                { question: "¿Qué unidad usa el ancho del carácter '0'?", options: ["ex", "ch", "lh", "rlh"], answer: "ch" }
+            ]
+        },
+        { // Nivel 5
+            title: "Colores Avanzados",
+            lesson: [
+                { title: "Colores por Nombre", content: `<p>CSS soporta 140+ nombres de colores como 'red', 'blue', 'coral'.</p>` },
+                { title: "RGB y RGBA", content: `<p>RGB para rojo, verde, azul. RGBA añade alpha (transparencia).</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { background-color: rgb(255, 0, 0); } /* Rojo */</code></pre></div>` },
+                { title: "HSL y HSLA", content: `<p>Hue (matiz), Saturation (saturación), Lightness (luminosidad). Más intuitivo que RGB.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { color: hsl(120, 100%, 50%); } /* Verde */</code></pre></div>` },
+                { title: "Hexadecimal", content: `<p>#RRGGBB o #RGB. Puede incluir alpha: #RRGGBBAA.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { border-color: #ff0000; }</code></pre></div>` },
+                { title: "Transparencia con Opacity", content: `<p>Opacity afecta todo el elemento, incluyendo contenido.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { opacity: 0.5; }</code></pre></div>` },
+                { title: "Colores CurrentColor", content: `<p>Usa el color del texto del elemento.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { color: blue; border: 1px solid currentColor; }</code></pre></div>` },
+                { title: "Gradientes Lineales", content: `<p>Transiciones suaves entre colores.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { background: linear-gradient(to right, red, yellow); }</code></pre></div>` },
+                { title: "Gradientes Radiales", content: `<p>Gradientes desde un punto central.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { background: radial-gradient(circle, red, yellow); }</code></pre></div>` },
+                { title: "Colores con Función Color()", content: `<p>Permite espacios de color modernos como OKLCH.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los colores dan vida a la web. ¡Muestra que los dominas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cuántos nombres de colores soporta CSS?", options: ["16", "140+", "256", "Infinito"], answer: "140+" },
+                { question: "¿Qué significa RGBA?", options: ["Rojo Verde Azul", "Rojo Verde Azul Alpha", "Rojo Verde Amarillo", "Rojo Verde Azul Animado"], answer: "Rojo Verde Azul Alpha" },
+                { question: "¿Qué es HSL?", options: ["Hue Saturation Lightness", "High Speed Light", "Hex String Length", "HTML Style Language"], answer: "Hue Saturation Lightness" },
+                { question: "¿Qué formato es #FF0000?", options: ["RGB", "HSL", "Hexadecimal", "Nombre"], answer: "Hexadecimal" },
+                { question: "¿Qué hace opacity: 0.5?", options: ["Hace el elemento semi-transparente", "Cambia el color", "Oculta el elemento", "Hace el borde transparente"], answer: "Hace el elemento semi-transparente" },
+                { question: "¿Qué es currentColor?", options: ["Color actual del sistema", "Color del texto del elemento", "Color del fondo", "Color del borde"], answer: "Color del texto del elemento" },
+                { question: "¿Qué crea linear-gradient?", options: ["Gradiente circular", "Gradiente lineal", "Color sólido", "Texto coloreado"], answer: "Gradiente lineal" },
+                { question: "¿Qué crea radial-gradient?", options: ["Gradiente desde el centro", "Gradiente lineal", "Color sólido", "Texto coloreado"], answer: "Gradiente desde el centro" },
+                { question: "¿Cuál es más intuitivo para humanos?", options: ["RGB", "HSL", "Hex", "Nombres"], answer: "HSL" },
+                { question: "¿Qué permite la función color()?", options: ["Colores antiguos", "Espacios de color modernos", "Solo grises", "Animaciones"], answer: "Espacios de color modernos" }
+            ]
+        },
+        { // Nivel 6
+            title: "Flexbox",
+            lesson: [
+                { title: "Introducción a Flexbox", content: `<p>Flexbox es un modelo de layout que permite diseñar layouts complejos de una dimensión de forma más eficiente y predecible.</p>` },
+                { title: "Contenedor Flex", content: `<p>Para usar Flexbox, necesitas un contenedor flex. Se crea con <code>display: flex;</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">.container { display: flex; }</code></pre></div>` },
+                { title: "Flex Direction", content: `<p><code>flex-direction</code> define la dirección de los items: <code>row</code>, <code>column</code>, <code>row-reverse</code>, <code>column-reverse</code>.</p>` },
+                { title: "Justify Content", content: `<p><code>justify-content</code> alinea los items en el eje principal: <code>flex-start</code>, <code>flex-end</code>, <code>center</code>, <code>space-between</code>, <code>space-around</code>.</p>` },
+                { title: "Align Items", content: `<p><code>align-items</code> alinea los items en el eje secundario: <code>flex-start</code>, <code>flex-end</code>, <code>center</code>, <code>stretch</code>, <code>baseline</code>.</p>` },
+                { title: "Flex Wrap", content: `<p><code>flex-wrap</code> controla si los items se envuelven en múltiples líneas: <code>nowrap</code>, <code>wrap</code>, <code>wrap-reverse</code>.</p>` },
+                { title: "Flex Grow, Shrink, Basis", content: `<p><code>flex-grow</code>, <code>flex-shrink</code>, y <code>flex-basis</code> controlan cómo los items crecen, se encogen y su tamaño base.</p>` },
+                { title: "Align Self", content: `<p><code>align-self</code> permite alinear un item individualmente.</p>` },
+                { title: "Order", content: `<p><code>order</code> cambia el orden visual de los items.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Flexbox es poderoso. ¡Demuestra que lo entiendes!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué propiedad crea un contenedor flex?", options: ["display: flex", "display: block", "display: inline"], answer: "display: flex" },
+                { question: "¿Qué alinea items en el eje principal?", options: ["align-items", "justify-content", "flex-direction"], answer: "justify-content" },
+                { question: "¿Qué alinea items en el eje secundario?", options: ["align-items", "justify-content", "flex-direction"], answer: "align-items" },
+                { question: "¿Qué propiedad controla el envolvimiento de items?", options: ["flex-wrap", "flex-direction", "flex-flow"], answer: "flex-wrap" },
+                { question: "¿Qué propiedad controla el crecimiento de un item?", options: ["flex-grow", "flex-shrink", "flex-basis"], answer: "flex-grow" },
+                { question: "¿Qué propiedad cambia el orden de un item?", options: ["order", "align-self", "flex-order"], answer: "order" },
+                { question: "¿Qué valor de justify-content distribuye espacio entre items?", options: ["space-between", "space-around", "center"], answer: "space-between" },
+                { question: "¿Qué valor de align-items estira los items?", options: ["stretch", "center", "flex-start"], answer: "stretch" },
+                { question: "¿Qué propiedad alinea un solo item?", options: ["align-self", "align-items", "justify-self"], answer: "align-self" },
+                { question: "¿Cuál es el valor por defecto de flex-direction?", options: ["row", "column", "row-reverse"], answer: "row" }
+            ]
+        },
+        { // Nivel 7
+            title: "Grid",
+            lesson: [
+                { title: "Introducción a Grid", content: `<p>CSS Grid es un sistema de layout de dos dimensiones que permite crear layouts complejos de forma más sencilla.</p>` },
+                { title: "Contenedor Grid", content: `<p>Para usar Grid, necesitas un contenedor grid. Se crea con <code>display: grid;</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">.container { display: grid; }</code></pre></div>` },
+                { title: "Grid Template Columns/Rows", content: `<p><code>grid-template-columns</code> y <code>grid-template-rows</code> definen el tamaño de las columnas y filas.</p>` },
+                { title: "Grid Gap", content: `<p><code>grid-gap</code> define el espacio entre celdas.</p>` },
+                { title: "Grid Column/Row Start/End", content: `<p><code>grid-column-start</code>, <code>grid-column-end</code>, <code>grid-row-start</code>, <code>grid-row-end</code> posicionan items en la grilla.</p>` },
+                { title: "Grid Area", content: `<p><code>grid-area</code> es un atajo para las propiedades de posicionamiento.</p>` },
+                { title: "Grid Template Areas", content: `<p><code>grid-template-areas</code> permite nombrar áreas de la grilla para un layout más visual.</p>` },
+                { title: "Justify/Align Items/Content", content: `<p>Al igual que en Flexbox, estas propiedades alinean items y contenido.</p>` },
+                { title: "Minmax() y Auto-fit/fill", content: `<p><code>minmax()</code> define un rango de tamaño, y <code>auto-fit</code>/<code>auto-fill</code> crean columnas responsivas.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Grid es increíblemente versátil. ¡Demuestra que lo dominas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué propiedad crea un contenedor grid?", options: ["display: grid", "display: flex", "display: block"], answer: "display: grid" },
+                { question: "¿Qué define el tamaño de las columnas?", options: ["grid-template-columns", "grid-template-rows", "grid-gap"], answer: "grid-template-columns" },
+                { question: "¿Qué define el espacio entre celdas?", options: ["grid-gap", "grid-spacing", "grid-margin"], answer: "grid-gap" },
+                { question: "¿Qué propiedad posiciona un item en una columna?", options: ["grid-column", "grid-row", "grid-area"], answer: "grid-column" },
+                { question: "¿Qué permite nombrar áreas de la grilla?", options: ["grid-template-areas", "grid-areas", "grid-names"], answer: "grid-template-areas" },
+                { question: "¿Qué función define un rango de tamaño?", options: ["minmax()", "range()", "size()"], answer: "minmax()" },
+                { question: "¿Qué crea columnas responsivas?", options: ["auto-fit", "auto-fill", "Ambas"], answer: "Ambas" },
+                { question: "¿Qué alinea items en el eje de bloque?", options: ["align-items", "justify-items", "place-items"], answer: "align-items" },
+                { question: "¿Qué alinea items en el eje en línea?", options: ["align-items", "justify-items", "place-items"], answer: "justify-items" },
+                { question: "¿Grid es para layouts de cuántas dimensiones?", options: ["Una", "Dos", "Tres"], answer: "Dos" }
+            ]
+        },
+        { // Nivel 8
+            title: "Posicionamiento",
+            lesson: [
+                { title: "Position Static", content: `<p>Es el valor por defecto. El elemento sigue el flujo normal del documento.</p>` },
+                { title: "Position Relative", content: `<p>El elemento se posiciona relativo a su posición normal. Se puede mover con <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>.</p>` },
+                { title: "Position Absolute", content: `<p>El elemento se posiciona relativo al ancestro posicionado más cercano. Se saca del flujo normal.</p>` },
+                { title: "Position Fixed", content: `<p>El elemento se posiciona relativo al viewport. Se queda fijo al hacer scroll.</p>` },
+                { title: "Position Sticky", content: `<p>Es una mezcla de relative y fixed. Se comporta como relative hasta que llega a un punto, y luego se vuelve fixed.</p>` },
+                { title: "Z-index", content: `<p><code>z-index</code> controla el apilamiento de elementos posicionados. Un valor más alto está más al frente.</p>` },
+                { title: "Float", content: `<p><code>float</code> permite que un elemento flote a la izquierda o derecha, con texto envolviéndolo. Es una técnica antigua, pero útil a veces.</p>` },
+                { title: "Clear", content: `<p><code>clear</code> se usa para limpiar floats, para que los elementos no se envuelvan alrededor del elemento flotante.</p>` },
+                { title: "Overflow", content: `<p>Ya lo vimos, pero es crucial en posicionamiento para controlar contenido que se desborda.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>El posicionamiento es clave para layouts precisos. ¡Demuestra que lo controlas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cuál es el valor por defecto de position?", options: ["static", "relative", "absolute", "fixed"], answer: "static" },
+                { question: "¿Qué posicionamiento saca al elemento del flujo normal?", options: ["relative", "absolute", "static"], answer: "absolute" },
+                { question: "¿Qué posicionamiento es relativo al viewport?", options: ["relative", "absolute", "fixed"], answer: "fixed" },
+                { question: "¿Qué propiedad controla el apilamiento?", options: ["z-index", "stack-order", "layer"], answer: "z-index" },
+                { question: "¿Qué hace position: sticky?", options: ["Se pega al hacer scroll", "Es siempre fijo", "Es siempre relativo"], answer: "Se pega al hacer scroll" },
+                { question: "¿Qué propiedad limpia floats?", options: ["clear", "float-none", "unfloat"], answer: "clear" },
+                { question: "¿A qué se posiciona un elemento absoluto?", options: ["Al ancestro posicionado más cercano", "Al body", "Al viewport"], answer: "Al ancestro posicionado más cercano" },
+                { question: "¿Qué valor de z-index está más al frente?", options: ["Un valor alto", "Un valor bajo", "0"], answer: "Un valor alto" },
+                { question: "¿Para qué se usaba float tradicionalmente?", options: ["Para layouts de columnas", "Para animaciones", "Para colores"], answer: "Para layouts de columnas" },
+                { question: "¿Qué posicionamiento se mueve relativo a su posición original?", options: ["relative", "absolute", "fixed"], answer: "relative" }
+            ]
+        },
+        { // Nivel 9
+            title: "Transiciones y Animaciones",
+            lesson: [
+                { title: "Transiciones", content: `<p>Las transiciones animan cambios de propiedades de forma suave.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">div { transition: background-color 0.5s ease; }</code></pre></div>` },
+                { title: "Propiedades de Transición", content: `<p><code>transition-property</code>, <code>transition-duration</code>, <code>transition-timing-function</code>, <code>transition-delay</code>.</p>` },
+                { title: "Timing Functions", content: `<p>Controlan la velocidad de la transición: <code>ease</code>, <code>linear</code>, <code>ease-in</code>, <code>ease-out</code>, <code>ease-in-out</code>, <code>cubic-bezier()</code>.</p>` },
+                { title: "Animaciones con @keyframes", content: `<p><code>@keyframes</code> permite crear animaciones complejas con múltiples pasos.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">@keyframes slide-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }</code></pre></div>` },
+                { title: "Propiedades de Animación", content: `<p><code>animation-name</code>, <code>animation-duration</code>, <code>animation-timing-function</code>, <code>animation-delay</code>, <code>animation-iteration-count</code>, <code>animation-direction</code>.</p>` },
+                { title: "Transformaciones 2D", content: `<p><code>transform</code> permite rotar, escalar, mover y sesgar elementos: <code>rotate()</code>, <code>scale()</code>, <code>translate()</code>, <code>skew()</code>.</p>` },
+                { title: "Transformaciones 3D", content: `<p>Transformaciones en el espacio 3D: <code>rotateX()</code>, <code>rotateY()</code>, <code>translateZ()</code>.</p>` },
+                { title: "Perspective", content: `<p><code>perspective</code> da una sensación de profundidad a las transformaciones 3D.</p>` },
+                { title: "Will-change", content: `<p><code>will-change</code> le dice al navegador qué propiedades van a cambiar, permitiéndole optimizar.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las animaciones dan vida a tu sitio. ¡Demuestra que sabes animar!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué propiedad anima cambios de estado?", options: ["transition", "animation", "transform"], answer: "transition" },
+                { question: "¿Qué define una animación compleja?", options: ["@keyframes", "@animation", "@transition"], answer: "@keyframes" },
+                { question: "¿Qué función de tiempo es constante?", options: ["ease", "linear", "ease-in"], answer: "linear" },
+                { question: "¿Qué propiedad mueve un elemento?", options: ["rotate()", "scale()", "translate()"], answer: "translate()" },
+                { question: "¿Qué propiedad rota un elemento?", options: ["rotate()", "scale()", "translate()"], answer: "rotate()" },
+                { question: "¿Qué da profundidad a transformaciones 3D?", options: ["perspective", "transform-style", "backface-visibility"], answer: "perspective" },
+                { question: "¿Qué propiedad controla cuántas veces se repite una animación?", options: ["animation-iteration-count", "animation-repeat", "animation-count"], answer: "animation-iteration-count" },
+                { question: "¿Qué valor de animation-direction revierte la animación?", options: ["alternate", "reverse", "alternate-reverse"], answer: "alternate" },
+                { question: "¿Qué optimiza animaciones?", options: ["will-change", "transform", "transition"], answer: "will-change" },
+                { question: "¿Qué es un atajo para las propiedades de transición?", options: ["transition", "animation", "transform"], answer: "transition" }
+            ]
+        },
+        { // Nivel 10
+            title: "Diseño Responsivo",
+            lesson: [
+                { title: "Qué es Diseño Responsivo", content: `<p>Es la práctica de diseñar sitios web que se vean bien en todos los dispositivos y tamaños de pantalla.</p>` },
+                { title: "Media Queries", content: `<p>Las media queries permiten aplicar estilos diferentes según el tamaño de la pantalla, resolución, orientación, etc.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">@media (max-width: 600px) { body { background-color: lightblue; } }</code></pre></div>` },
+                { title: "Mobile First", content: `<p>Es una estrategia donde se diseña primero para móviles y luego se añaden estilos para pantallas más grandes. Es más eficiente.</p>` },
+                { title: "Imágenes Responsivas", content: `<p>Usa <code>max-width: 100%;</code> en imágenes para que no se desborden de su contenedor.</p>` },
+                { title: "Tipografía Responsiva", content: `<p>Usa unidades relativas como <code>rem</code> o <code>vw</code> para que el texto escale con la pantalla.</p>` },
+                { title: "Layouts Flexibles", content: `<p>Usa Flexbox y Grid para crear layouts que se adapten al espacio disponible.</p>` },
+                { title: "Viewport Meta Tag", content: `<p>La etiqueta <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code> es esencial para que el diseño responsivo funcione correctamente.</p>` },
+                { title: "Puntos de Ruptura (Breakpoints)", content: `<p>Son los puntos donde el diseño cambia para adaptarse a un nuevo tamaño de pantalla.</p>` },
+                { title: "Menús de Navegación Responsivos", content: `<p>Técnicas para crear menús que se conviertan en un ícono (hamburguesa) en pantallas pequeñas.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>El diseño responsivo es esencial hoy en día. ¡Demuestra que sabes hacerlo!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué permite aplicar estilos según el tamaño de pantalla?", options: ["Media Queries", "JavaScript", "HTML"], answer: "Media Queries" },
+                { question: "¿Qué es Mobile First?", options: ["Diseñar para móviles primero", "Diseñar para desktop primero", "Ignorar móviles"], answer: "Diseñar para móviles primero" },
+                { question: "¿Qué propiedad hace imágenes responsivas?", options: ["max-width: 100%", "width: 100%", "object-fit: cover"], answer: "max-width: 100%" },
+                { question: "¿Qué unidad es mejor para tipografía responsiva?", options: ["rem", "px", "pt"], answer: "rem" },
+                { question: "¿Qué etiqueta es esencial para diseño responsivo?", options: ["<meta viewport>", "<meta responsive>", "<meta mobile>"], answer: "<meta viewport>" },
+                { question: "¿Qué son los breakpoints?", options: ["Puntos de ruptura del diseño", "Errores en el código", "Puntos de animación"], answer: "Puntos de ruptura del diseño" },
+                { question: "¿Qué se usa para menús responsivos?", options: ["Un ícono de hamburguesa", "Un menú siempre visible", "No usar menú"], answer: "Un ícono de hamburguesa" },
+                { question: "¿Qué layout es mejor para responsivo?", options: ["Flexbox y Grid", "Tablas", "Floats"], answer: "Flexbox y Grid" },
+                { question: "¿Qué hace (max-width: 600px)?", options: ["Se aplica si el ancho es 600px o menos", "Se aplica si el ancho es 600px o más", "Solo a 600px"], answer: "Se aplica si el ancho es 600px o menos" },
+                { question: "¿Qué hace (min-width: 600px)?", options: ["Se aplica si el ancho es 600px o más", "Se aplica si el ancho es 600px o menos", "Solo a 600px"], answer: "Se aplica si el ancho es 600px o más" }
+            ]
+        },
+        { // Nivel 11
+            title: "Pseudo-clases y Pseudo-elementos",
+            lesson: [
+                { title: "Repaso de Pseudo-clases", content: `<p>Pseudo-clases como <code>:hover</code>, <code>:focus</code>, <code>:active</code>, <code>:visited</code>, <code>:link</code>.</p>` },
+                { title: "Pseudo-clases de UI", content: `<p><code>:enabled</code>, <code>:disabled</code>, <code>:checked</code>, <code>:indeterminate</code>.</p>` },
+                { title: "Pseudo-clases Estructurales", content: `<p><code>:first-child</code>, <code>:last-child</code>, <code>:nth-child()</code>, <code>:nth-of-type()</code>, <code>:only-child</code>.</p>` },
+                { title: "Pseudo-clases de Negación", content: `<p><code>:not()</code> para excluir elementos.</p>` },
+                { title: "Repaso de Pseudo-elementos", content: `<p><code>::before</code> y <code>::after</code> para añadir contenido cosmético.</p>` },
+                { title: "Pseudo-elementos de Tipografía", content: `<p><code>::first-letter</code> y <code>::first-line</code> para estilizar la primera letra o línea.</p>` },
+                { title: "Pseudo-elemento de Selección", content: `<p><code>::selection</code> para estilizar el texto seleccionado por el usuario.</p>` },
+                { title: "Pseudo-elemento de Placeholder", content: `<p><code>::placeholder</code> para estilizar el texto de placeholder en inputs.</p>` },
+                { title: "Pseudo-elemento de Marcador", content: `<p><code>::marker</code> para estilizar los marcadores de listas.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las pseudo-clases y pseudo-elementos te dan un control increíble. ¡Demuéstralo!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué pseudo-clase se aplica a un input deshabilitado?", options: [":disabled", ":enabled", ":checked"], answer: ":disabled" },
+                { question: "¿Qué pseudo-clase selecciona el último hijo?", options: [":last-child", ":first-child", ":only-child"], answer: ":last-child" },
+                { question: "¿Qué pseudo-elemento añade contenido antes de un elemento?", options: ["::before", "::after", "::first-letter"], answer: "::before" },
+                { question: "¿Qué pseudo-elemento estiliza el texto seleccionado?", options: ["::selection", "::highlight", "::focus"], answer: "::selection" },
+                { question: "¿Qué hace :nth-child(even)?", options: ["Selecciona hijos pares", "Selecciona hijos impares", "Selecciona el segundo hijo"], answer: "Selecciona hijos pares" },
+                { question: "¿Qué pseudo-elemento estiliza el marcador de una lista?", options: ["::marker", "::bullet", "::item"], answer: "::marker" },
+                { question: "¿Qué pseudo-clase se aplica a un checkbox marcado?", options: [":checked", ":selected", ":marked"], answer: ":checked" },
+                { question: "¿Qué hace :not(.clase)?", options: ["Selecciona elementos sin .clase", "Selecciona elementos con .clase", "Oculta .clase"], answer: "Selecciona elementos sin .clase" },
+                { question: "¿Qué pseudo-elemento estiliza la primera línea?", options: ["::first-line", "::first-letter", "::line-one"], answer: "::first-line" },
+                { question: "¿Qué pseudo-clase se aplica a un enlace visitado?", options: [":visited", ":active", ":hover"], answer: ":visited" }
+            ]
+        },
+        { // Nivel 12
+            title: "Fondos y Bordes Avanzados",
+            lesson: [
+                { title: "Múltiples Imágenes de Fondo", content: `<p>Puedes añadir varias imágenes de fondo a un elemento, separadas por comas.</p>` },
+                { title: "Background Size", content: `<p><code>background-size</code> controla el tamaño de la imagen de fondo: <code>cover</code>, <code>contain</code>, o valores específicos.</p>` },
+                { title: "Background Origin y Clip", content: `<p><code>background-origin</code> define dónde empieza el fondo, y <code>background-clip</code> recorta el fondo.</p>` },
+                { title: "Background Attachment", content: `<p><code>background-attachment</code> define si el fondo se desplaza con el contenido: <code>scroll</code>, <code>fixed</code>, <code>local</code>.</p>` },
+                { title: "Imágenes en Bordes", content: `<p><code>border-image</code> permite usar una imagen como borde.</p>` },
+                { title: "Bordes Redondeados Avanzados", content: `<p>Puedes especificar radios de esquina individuales para crear formas complejas.</p>` },
+                { title: "Box Shadow", content: `<p><code>box-shadow</code> añade sombras a un elemento. Puedes tener múltiples sombras.</p>` },
+                { title: "Text Shadow", content: `<p><code>text-shadow</code> añade sombras al texto.</p>` },
+                { title: "Outline", content: `<p><code>outline</code> es similar a border, pero no ocupa espacio y se dibuja fuera del borde.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los fondos y bordes avanzados abren un mundo de posibilidades de diseño. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué propiedad controla el tamaño de una imagen de fondo?", options: ["background-size", "background-repeat", "background-position"], answer: "background-size" },
+                { question: "¿Qué valor de background-size escala la imagen para cubrir todo el contenedor?", options: ["cover", "contain", "100%"], answer: "cover" },
+                { question: "¿Qué propiedad permite usar una imagen como borde?", options: ["border-image", "image-border", "background-border"], answer: "border-image" },
+                { question: "¿Qué propiedad añade sombras a una caja?", options: ["box-shadow", "text-shadow", "shadow"], answer: "box-shadow" },
+                { question: "¿Qué propiedad añade sombras al texto?", options: ["text-shadow", "box-shadow", "font-shadow"], answer: "text-shadow" },
+                { question: "¿Qué es outline?", options: ["Un borde que no ocupa espacio", "Un segundo borde", "Un borde interior"], answer: "Un borde que no ocupa espacio" },
+                { question: "¿Qué hace background-attachment: fixed?", options: ["El fondo se queda fijo al hacer scroll", "El fondo se desplaza con el scroll", "El fondo se repite"], answer: "El fondo se queda fijo al hacer scroll" },
+                { question: "¿Cómo se añaden múltiples imágenes de fondo?", options: ["Separadas por comas", "En diferentes reglas", "No se puede"], answer: "Separadas por comas" },
+                { question: "¿Qué recorta el fondo?", options: ["background-clip", "background-origin", "background-size"], answer: "background-clip" },
+                { question: "¿Qué valor de background-size escala la imagen para que quepa completamente?", options: ["contain", "cover", "100% 100%"], answer: "contain" }
+            ]
+        },
+        { // Nivel 13
+            title: "Filtros y Modos de Mezcla",
+            lesson: [
+                { title: "Filtros CSS", content: `<p>La propiedad <code>filter</code> permite aplicar efectos gráficos como desenfoque, brillo, contraste, etc.</p>` },
+                { title: "Funciones de Filtro", content: `<p><code>blur()</code>, <code>brightness()</code>, <code>contrast()</code>, <code>grayscale()</code>, <code>sepia()</code>, <code>saturate()</code>, <code>hue-rotate()</code>, <code>invert()</code>, <code>opacity()</code>, <code>drop-shadow()</code>.</p>` },
+                { title: "Backdrop Filter", content: `<p><code>backdrop-filter</code> aplica filtros a lo que está detrás de un elemento.</p>` },
+                { title: "Modos de Mezcla", content: `<p><code>mix-blend-mode</code> define cómo el contenido de un elemento se mezcla con el contenido de su padre.</p>` },
+                { title: "Valores de Mix Blend Mode", content: `<p><code>multiply</code>, <code>screen</code>, <code>overlay</code>, <code>darken</code>, <code>lighten</code>, <code>color-dodge</code>, <code>color-burn</code>, <code>difference</code>, <code>exclusion</code>, <code>hue</code>, <code>saturation</code>, <code>color</code>, <code>luminosity</code>.</p>` },
+                { title: "Background Blend Mode", content: `<p><code>background-blend-mode</code> define cómo se mezclan las imágenes de fondo entre sí y con el color de fondo.</p>` },
+                { title: "Clip-path", content: `<p><code>clip-path</code> crea una máscara para recortar un elemento en una forma específica.</p>` },
+                { title: "Mask-image", content: `<p><code>mask-image</code> permite usar una imagen como máscara.</p>` },
+                { title: "Shape-outside", content: `<p><code>shape-outside</code> permite que el texto fluya alrededor de una forma.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los filtros y modos de mezcla llevan tus diseños a otro nivel. ¡A por ello!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué propiedad aplica efectos gráficos?", options: ["filter", "effect", "style"], answer: "filter" },
+                { question: "¿Qué filtro desenfoca un elemento?", options: ["blur()", "focus()", "sharpen()"], answer: "blur()" },
+                { question: "¿Qué propiedad aplica filtros a lo que está detrás?", options: ["backdrop-filter", "background-filter", "behind-filter"], answer: "backdrop-filter" },
+                { question: "¿Qué propiedad mezcla un elemento con su fondo?", options: ["mix-blend-mode", "background-blend-mode", "blend-mode"], answer: "mix-blend-mode" },
+                { question: "¿Qué valor de mix-blend-mode oscurece?", options: ["multiply", "screen", "lighten"], answer: "multiply" },
+                { question: "¿Qué propiedad recorta un elemento en una forma?", options: ["clip-path", "mask", "shape"], answer: "clip-path" },
+                { question: "¿Qué permite que el texto fluya alrededor de una forma?", options: ["shape-outside", "text-wrap", "flow"], answer: "shape-outside" },
+                { question: "¿Qué filtro convierte a escala de grises?", options: ["grayscale()", "sepia()", "saturate()"], answer: "grayscale()" },
+                { question: "¿Qué propiedad usa una imagen como máscara?", options: ["mask-image", "clip-path", "filter"], answer: "mask-image" },
+                { question: "¿Qué modo de mezcla es bueno para aclarar?", options: ["screen", "multiply", "darken"], answer: "screen" }
+            ]
+        },
+        { // Nivel 14
+            title: "Variables CSS (Custom Properties)",
+            lesson: [
+                { title: "Qué son las Variables CSS", content: `<p>Las variables CSS, o Custom Properties, permiten almacenar valores para reutilizarlos en tu hoja de estilos.</p>` },
+                { title: "Declarar Variables", content: `<p>Se declaran con un prefijo de dos guiones (<code>--</code>) y se definen dentro de un selector, usualmente <code>:root</code> para que sean globales.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">:root { --main-color: #ff6347; }</code></pre></div>` },
+                { title: "Usar Variables", content: `<p>Se usan con la función <code>var()</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">button { background-color: var(--main-color); }</code></pre></div>` },
+                { title: "Valores por Defecto", content: `<p>La función <code>var()</code> puede aceptar un segundo parámetro como valor por defecto.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">color: var(--text-color, black);</code></pre></div>` },
+                { title: "Variables Locales", content: `<p>Puedes definir variables dentro de un selector específico para que solo estén disponibles en ese ámbito.</p>` },
+                { title: "Herencia de Variables", content: `<p>Las variables CSS se heredan, lo que significa que puedes redefinirlas en selectores más específicos.</p>` },
+                { title: "Uso con JavaScript", content: `<p>Puedes leer y modificar variables CSS desde JavaScript.</p>` },
+                { title: "Casos de Uso", content: `<p>Theming (temas claro/oscuro), mantener consistencia en el diseño, simplificar media queries.</p>` },
+                { title: "Ventajas", content: `<p>Código más limpio, mantenible y DRY (Don't Repeat Yourself).</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las variables CSS son una herramienta poderosa. ¡Demuestra que sabes usarlas!</p>" }
+            ],
+            quiz: [
+                { question: "¿Cómo se declara una variable CSS?", options: ["--variable", "$variable", "@variable"], answer: "--variable" },
+                { question: "¿Dónde se suelen declarar las variables globales?", options: [":root", "body", "html"], answer: ":root" },
+                { question: "¿Cómo se usa una variable?", options: ["var()", "use()", "get()"], answer: "var()" },
+                { question: "¿Cómo se define un valor por defecto?", options: ["var(--var, defecto)", "var(--var | defecto)", "var(--var || defecto)"], answer: "var(--var, defecto)" },
+                { question: "¿Las variables CSS se heredan?", options: ["Sí", "No", "A veces"], answer: "Sí" },
+                { question: "¿Se pueden usar variables en media queries?", options: ["Sí", "No", "Solo con JavaScript"], answer: "Sí" },
+                { question: "¿Para qué es útil el theming?", options: ["Para crear temas claro/oscuro", "Para animaciones", "Para layouts"], answer: "Para crear temas claro/oscuro" },
+                { question: "¿Qué significa DRY?", options: ["Don't Repeat Yourself", "Do Repeat Yourself", "Don't Remember Yourself"], answer: "Don't Repeat Yourself" },
+                { question: "¿Se pueden modificar variables con JavaScript?", options: ["Sí", "No", "Solo leer"], answer: "Sí" },
+                { question: "¿Qué prefijo usan las variables?", options: ["--", "$", "@"], answer: "--" }
+            ]
+        },
+        { // Nivel 15
+            title: "Funciones CSS",
+            lesson: [
+                { title: "Repaso de Funciones", content: `<p>Funciones como <code>rgb()</code>, <code>hsl()</code>, <code>url()</code>, <code>var()</code>.</p>` },
+                { title: "Funciones Matemáticas", content: `<p><code>calc()</code> para cálculos, <code>min()</code>, <code>max()</code>, <code>clamp()</code> para valores responsivos.</p>` },
+                { title: "Funciones de Transformación", content: `<p><code>translate()</code>, <code>rotate()</code>, <code>scale()</code>, <code>skew()</code>, <code>matrix()</code>.</p>` },
+                { title: "Funciones de Filtro", content: `<p><code>blur()</code>, <code>brightness()</code>, <code>contrast()</code>, etc.</p>` },
+                { title: "Funciones de Gradiente", content: `<p><code>linear-gradient()</code>, <code>radial-gradient()</code>, <code>conic-gradient()</code>.</p>` },
+                { title: "Funciones de Forma", content: `<p><code>circle()</code>, <code>ellipse()</code>, <code>polygon()</code> para <code>clip-path</code> y <code>shape-outside</code>.</p>` },
+                { title: "Función attr()", content: `<p><code>attr()</code> puede usarse para obtener el valor de un atributo de un elemento.</p>` },
+                { title: "Funciones de Color", content: `<p><code>color-mix()</code>, <code>color-contrast()</code>, y la nueva sintaxis de color con espacios de color como LCH.</p>` },
+                { title: "Funciones de Contador", content: `<p><code>counter()</code> y <code>counters()</code> para numeración avanzada.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las funciones CSS te dan superpoderes. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué función hace cálculos?", options: ["calc()", "math()", "sum()"], answer: "calc()" },
+                { question: "¿Qué función elige el valor más pequeño?", options: ["min()", "max()", "clamp()"], answer: "min()" },
+                { question: "¿Qué función rota un elemento?", options: ["rotate()", "turn()", "spin()"], answer: "rotate()" },
+                { question: "¿Qué función crea un gradiente cónico?", options: ["conic-gradient()", "radial-gradient()", "linear-gradient()"], answer: "conic-gradient()" },
+                { question: "¿Qué función obtiene el valor de un atributo?", options: ["attr()", "get()", "attribute()"], answer: "attr()" },
+                { question: "¿Qué función crea una forma poligonal?", options: ["polygon()", "shape()", "path()"], answer: "polygon()" },
+                { question: "¿Qué función mezcla colores?", options: ["color-mix()", "mix-color()", "blend()"], answer: "color-mix()" },
+                { question: "¿Qué función es para numeración avanzada?", options: ["counter()", "number()", "count()"], answer: "counter()" },
+                { question: "¿Qué función restringe un valor a un rango?", options: ["clamp()", "range()", "limit()"], answer: "clamp()" },
+                { question: "¿Qué función usa una variable CSS?", options: ["var()", "css()", "custom()"], answer: "var()" }
+            ]
+        },
+        { // Nivel 16
+            title: "@Rules y Media Queries",
+            lesson: [
+                { title: "@charset", content: `<p><code>@charset</code> especifica la codificación de caracteres de la hoja de estilos. Debe ser la primera regla.</p>` },
+                { title: "@import", content: `<p><code>@import</code> importa otras hojas de estilos. Es mejor usar <code>&lt;link&gt;</code> en HTML por rendimiento.</p>` },
+                { title: "@media", content: `<p><code>@media</code> aplica estilos condicionalmente según el tipo de medio, tamaño de pantalla, etc.</p>` },
+                { title: "@font-face", content: `<p><code>@font-face</code> permite usar fuentes personalizadas alojadas en tu servidor.</p>` },
+                { title: "@keyframes", content: `<p><code>@keyframes</code> define los pasos de una animación CSS.</p>` },
+                { title: "@supports", content: `<p><code>@supports</code> aplica estilos solo si el navegador soporta una propiedad y valor específicos.</p>` },
+                { title: "@layer", content: `<p><code>@layer</code> permite definir capas de cascada para un mejor control de la especificidad.</p>` },
+                { title: "@container", content: `<p><code>@container</code> aplica estilos basados en el tamaño del contenedor de un elemento, no solo del viewport.</p>` },
+                { title: "@property", content: `<p><code>@property</code> permite registrar propiedades personalizadas, dándoles un tipo, valor inicial y herencia.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Las @-rules te dan control sobre la hoja de estilos. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué regla importa otra hoja de estilos?", options: ["@import", "@include", "@require"], answer: "@import" },
+                { question: "¿Qué regla aplica estilos condicionales?", options: ["@media", "@if", "@when"], answer: "@media" },
+                { question: "¿Qué regla permite fuentes personalizadas?", options: ["@font-face", "@font", "@custom-font"], answer: "@font-face" },
+                { question: "¿Qué regla define una animación?", options: ["@keyframes", "@animation", "@steps"], answer: "@keyframes" },
+                { question: "¿Qué regla verifica el soporte de una propiedad?", options: ["@supports", "@check", "@feature"], answer: "@supports" },
+                { question: "¿Qué regla define capas de cascada?", options: ["@layer", "@cascade", "@level"], answer: "@layer" },
+                { question: "¿Qué regla se basa en el tamaño del contenedor?", options: ["@container", "@element", "@box"], answer: "@container" },
+                { question: "¿Qué regla registra propiedades personalizadas?", options: ["@property", "@variable", "@custom"], answer: "@property" },
+                { question: "¿Cuál debe ser la primera regla en un archivo CSS?", options: ["@charset", "@import", "@media"], answer: "@charset" },
+                { question: "¿Qué es mejor para rendimiento que @import?", options: ["<link> en HTML", "<style> en HTML", "No hay diferencia"], answer: "<link> en HTML" }
+            ]
+        },
+        { // Nivel 17
+            title: "Preprocesadores (Sass/SCSS)",
+            lesson: [
+                { title: "Qué es un Preprocesador", content: `<p>Un preprocesador CSS es una herramienta que te permite escribir CSS con una sintaxis más avanzada, y luego lo compila a CSS normal.</p>` },
+                { title: "Sass vs SCSS", content: `<p>Sass tiene una sintaxis indentada, mientras que SCSS es un superconjunto de CSS (CSS válido es SCSS válido).</p>` },
+                { title: "Variables", content: `<p>Sass/SCSS usa variables con <code>$</code>. Son compiladas a valores fijos en el CSS final.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-scss">$primary-color: blue;</code></pre></div>` },
+                { title: "Nesting (Anidamiento)", content: `<p>Puedes anidar selectores para escribir menos código y que sea más legible.</p>` },
+                { title: "Mixins", content: `<p>Los mixins son bloques de estilos reutilizables. Se definen con <code>@mixin</code> y se usan con <code>@include</code>.</p>` },
+                { title: "Extend/Inheritance", content: `<p><code>@extend</code> permite compartir un conjunto de propiedades CSS de un selector a otro.</p>` },
+                { title: "Funciones", content: `<p>Sass tiene funciones integradas para manipular colores, números y más. También puedes crear las tuyas.</p>` },
+                { title: "Partials e Import", content: `<p>Puedes dividir tu CSS en múltiples archivos (partials) y luego importarlos en un archivo principal.</p>` },
+                { title: "Compilación", content: `<p>Necesitas un compilador (como Dart Sass) para convertir tu código Sass/SCSS a CSS.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los preprocesadores hacen que escribir CSS sea más potente y organizado. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué es un preprocesador CSS?", options: ["Una herramienta que compila CSS avanzado a CSS normal", "Un framework CSS", "Una librería de JavaScript"], answer: "Una herramienta que compila CSS avanzado a CSS normal" },
+                { question: "¿Qué sintaxis es un superconjunto de CSS?", options: ["SCSS", "Sass", "Less"], answer: "SCSS" },
+                { question: "¿Cómo se declara una variable en Sass/SCSS?", options: ["$variable", "--variable", "@variable"], answer: "$variable" },
+                { question: "¿Qué permite anidar selectores?", options: ["Nesting", "Mixins", "Extend"], answer: "Nesting" },
+                { question: "¿Qué permite reutilizar bloques de estilos?", options: ["Mixins", "Extend", "Variables"], answer: "Mixins" },
+                { question: "¿Cómo se usa un mixin?", options: ["@include", "@extend", "@use"], answer: "@include" },
+                { question: "¿Qué comparte propiedades entre selectores?", options: ["@extend", "@include", "@mixin"], answer: "@extend" },
+                { question: "¿Qué son los partials?", options: ["Archivos CSS que se importan", "Funciones CSS", "Variables CSS"], answer: "Archivos CSS que se importan" },
+                { question: "¿Qué necesitas para usar Sass/SCSS en un navegador?", options: ["Compilarlo a CSS", "Nada, funciona directamente", "Un plugin especial"], answer: "Compilarlo a CSS" },
+                { question: "¿Qué preprocesador es el más popular?", options: ["Sass/SCSS", "Less", "Stylus"], answer: "Sass/SCSS" }
+            ]
+        },
+        { // Nivel 18
+            title: "Frameworks CSS",
+            lesson: [
+                { title: "Qué es un Framework CSS", content: `<p>Un framework CSS es una colección de estilos y componentes predefinidos que te ayudan a construir sitios web más rápido.</p>` },
+                { title: "Bootstrap", content: `<p>Uno de los frameworks más antiguos y populares. Basado en componentes (botones, navbars, etc.) y un sistema de grid de 12 columnas.</p>` },
+                { title: "Tailwind CSS", content: `<p>Un framework utility-first. En lugar de clases de componentes, te da clases de bajo nivel (utilidades) para construir diseños directamente en tu HTML.</p>` },
+                { title: "Foundation", content: `<p>Otro framework robusto y flexible, similar a Bootstrap.</p>` },
+                { title: "Bulma", content: `<p>Un framework moderno basado en Flexbox, conocido por su sintaxis simple y limpia.</p>` },
+                { title: "Materialize CSS", content: `<p>Basado en los principios de Material Design de Google.</p>` },
+                { title: "Ventajas de Usar Frameworks", content: `<p>Aceleran el desarrollo, aseguran consistencia, manejan compatibilidad entre navegadores, son responsivos por defecto.</p>` },
+                { title: "Desventajas de Usar Frameworks", content: `<p>Pueden añadir peso innecesario (bloat), los sitios pueden parecer genéricos, curva de aprendizaje.</p>` },
+                { title: "Cuándo Usar un Framework", content: `<p>Ideales para prototipos rápidos, proyectos con plazos ajustados, o cuando no eres un experto en diseño.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Los frameworks son una herramienta clave en el desarrollo web moderno. ¡A por el quiz!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué es un framework CSS?", options: ["Una colección de estilos predefinidos", "Un preprocesador CSS", "Un lenguaje de programación"], answer: "Una colección de estilos predefinidos" },
+                { question: "¿Qué framework es utility-first?", options: ["Tailwind CSS", "Bootstrap", "Bulma"], answer: "Tailwind CSS" },
+                { question: "¿Qué framework se basa en Material Design?", options: ["Materialize CSS", "Bootstrap", "Foundation"], answer: "Materialize CSS" },
+                { question: "¿Cuál es una ventaja de los frameworks?", options: ["Aceleran el desarrollo", "Hacen los sitios únicos", "No pesan nada"], answer: "Aceleran el desarrollo" },
+                { question: "¿Cuál es una desventaja de los frameworks?", options: ["Los sitios pueden parecer genéricos", "Son muy difíciles de usar", "No son responsivos"], answer: "Los sitios pueden parecer genéricos" },
+                { question: "¿Qué framework es conocido por su sistema de grid de 12 columnas?", options: ["Bootstrap", "Tailwind CSS", "Bulma"], answer: "Bootstrap" },
+                { question: "¿Qué significa utility-first?", options: ["Se usan clases de bajo nivel en el HTML", "Se usan componentes predefinidos", "Se escribe CSS a mano"], answer: "Se usan clases de bajo nivel en el HTML" },
+                { question: "¿Qué framework se basa en Flexbox?", options: ["Bulma", "Bootstrap", "Foundation"], answer: "Bulma" },
+                { question: "¿Cuándo es ideal usar un framework?", options: ["Para prototipos rápidos", "Para diseños muy únicos", "Para aprender CSS desde cero"], answer: "Para prototipos rápidos" },
+                { question: "¿Qué es 'bloat' en el contexto de frameworks?", options: ["Código innecesario que añade peso", "Errores en el código", "Animaciones complejas"], answer: "Código innecesario que añade peso" }
+            ]
+        },
+        { // Nivel 19
+            title: "Arquitecturas CSS",
+            lesson: [
+                { title: "Qué es una Arquitectura CSS", content: `<p>Es un conjunto de reglas y patrones para organizar tu código CSS y hacerlo más mantenible, escalable y legible.</p>` },
+                { title: "BEM (Block, Element, Modifier)", content: `<p>Una metodología de nomenclatura popular. <code>.block__element--modifier</code>.</p><div class="code-block rounded-lg overflow-hidden mt-4"><div class="code-block-header px-4 py-2 flex items-center gap-2"><span class="w-3 h-3 bg-red-500 rounded-full"></span><span class="w-3 h-3 bg-yellow-500 rounded-full"></span><span class="w-3 h-3 bg-green-500 rounded-full"></span></div><pre class="p-4"><code class="language-css">.card__title--large { font-size: 2rem; }</code></pre></div>` },
+                { title: "SMACSS (Scalable and Modular Architecture for CSS)", content: `<p>Divide el CSS en 5 categorías: Base, Layout, Module, State, Theme.</p>` },
+                { title: "OOCSS (Object-Oriented CSS)", content: `<p>Se basa en dos principios: separar estructura de la apariencia, y separar contenedor del contenido.</p>` },
+                { title: "ITCSS (Inverted Triangle CSS)", content: `<p>Organiza el CSS en capas, desde lo más genérico a lo más específico, controlando la especificidad.</p>` },
+                { title: "Atomic CSS (o Functional CSS)", content: `<p>La idea detrás de frameworks como Tailwind. Clases que hacen una sola cosa.</p>` },
+                { title: "CSS-in-JS", content: `<p>Escribir CSS directamente en tus componentes de JavaScript (común en frameworks como React).</p>` },
+                { title: "Ventajas de una Arquitectura", content: `<p>Previsibilidad, reutilización, mantenibilidad, escalabilidad.</p>` },
+                { title: "Elegir una Arquitectura", content: `<p>La elección depende del tamaño del proyecto, el equipo y las preferencias personales.</p>` },
+                { title: "¡Listo para el Quiz!", content: "<p>Organizar tu CSS es crucial para proyectos grandes. ¡Demuestra que sabes cómo!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué significa BEM?", options: ["Block, Element, Modifier", "Base, Element, Module", "Block, Entity, Mixin"], answer: "Block, Element, Modifier" },
+                { question: "¿Qué arquitectura divide el CSS en 5 categorías?", options: ["SMACSS", "BEM", "OOCSS"], answer: "SMACSS" },
+                { question: "¿Qué principio es de OOCSS?", options: ["Separar estructura de apariencia", "Anidar todo", "Usar IDs para todo"], answer: "Separar estructura de apariencia" },
+                { question: "¿Qué arquitectura organiza el CSS en capas de especificidad?", options: ["ITCSS", "BEM", "SMACSS"], answer: "ITCSS" },
+                { question: "¿Qué es Atomic CSS?", options: ["Clases que hacen una sola cosa", "CSS para átomos", "CSS muy pequeño"], answer: "Clases que hacen una sola cosa" },
+                { question: "¿Qué es CSS-in-JS?", options: ["Escribir CSS en JavaScript", "Escribir JavaScript en CSS", "Una librería de CSS"], answer: "Escribir CSS en JavaScript" },
+                { question: "¿Cuál es una ventaja de usar una arquitectura CSS?", options: ["Mantenibilidad", "Código más corto", "Menos archivos"], answer: "Mantenibilidad" },
+                { question: "¿Qué separador usa BEM para elementos?", options: ["__ (dos guiones bajos)", "- (un guión)", ". (un punto)"], answer: "__ (dos guiones bajos)" },
+                { question: "¿Qué separador usa BEM para modificadores?", options: ["-- (dos guiones)", "- (un guión)", "__ (dos guiones bajos)"], answer: "-- (dos guiones)" },
+                { question: "¿Qué categoría de SMACSS es para estilos base?", options: ["Base", "Layout", "Module"], answer: "Base" }
+            ]
+        },
+        { // Nivel 20
+            title: "Buenas Prácticas y Rendimiento",
+            lesson: [
+                { title: "Minificación", content: `<p>Reducir el tamaño de tu archivo CSS eliminando espacios, saltos de línea y comentarios.</p>` },
+                { title: "Concatenación", content: `<p>Combinar múltiples archivos CSS en uno solo para reducir las peticiones HTTP.</p>` },
+                { title: "CSS Crítico", content: `<p>Extraer el CSS necesario para renderizar la parte visible de la página (above the fold) e insertarlo en línea en el HTML.</p>` },
+                { title: "Carga Asíncrona de CSS", content: `<p>Cargar CSS no crítico de forma asíncrona para no bloquear el renderizado de la página.</p>` },
+                { title: "Reducir la Especificidad", content: `<p>Mantener la especificidad baja para evitar guerras de <code>!important</code> y facilitar la sobreescritura de estilos.</p>` },
+                { title: "Evitar Selectores Ineficientes", content: `<p>Selectores universales o de atributo muy genéricos pueden ser lentos.</p>` },
+                { title: "Usar Propiedades Modernas", content: `<p>Usar Flexbox, Grid y transformaciones aceleradas por hardware en lugar de técnicas antiguas.</p>` },
+                { title: "Auditoría de CSS no Usado", content: `<p>Herramientas como las DevTools de Chrome pueden ayudarte a encontrar y eliminar estilos que no se usan.</p>` },
+                { title: "Documentación y Guías de Estilo", content: `<p>Mantener una guía de estilo y documentar tu código CSS para que sea fácil de entender y mantener.</p>` },
+                { title: "¡Felicidades!", content: "<p>¡Has completado el curso de CSS! Ahora tienes un conocimiento profundo para crear sitios web hermosos, eficientes y mantenibles. ¡Sigue practicando y construyendo cosas increíbles!</p>" }
+            ],
+            quiz: [
+                { question: "¿Qué es la minificación?", options: ["Reducir el tamaño del archivo", "Combinar archivos", "Extraer CSS crítico"], answer: "Reducir el tamaño del archivo" },
+                { question: "¿Qué es la concatenación?", options: ["Combinar archivos", "Reducir el tamaño del archivo", "Cargar CSS asíncronamente"], answer: "Combinar archivos" },
+                { question: "¿Qué es el CSS crítico?", options: ["El CSS para la parte visible de la página", "El CSS más importante", "El CSS con errores"], answer: "El CSS para la parte visible de la página" },
+                { question: "¿Por qué es bueno reducir la especificidad?", options: ["Para evitar !important y facilitar sobreescritura", "Para que el CSS sea más rápido", "Para que sea más corto"], answer: "Para evitar !important y facilitar sobreescritura" },
+                { question: "¿Qué es un selector ineficiente?", options: ["Un selector universal *", "Un selector de ID", "Un selector de clase"], answer: "Un selector universal *" },
+                { question: "¿Qué ayuda a encontrar CSS no usado?", options: ["Las DevTools del navegador", "Un validador de CSS", "Un preprocesador"], answer: "Las DevTools del navegador" },
+                { question: "¿Qué es mejor que usar floats para layout?", options: ["Flexbox y Grid", "Tablas", "Posicionamiento absoluto"], answer: "Flexbox y Grid" },
+                { question: "¿Qué reduce las peticiones HTTP?", options: ["La concatenación", "La minificación", "La carga asíncrona"], answer: "La concatenación" },
+                { question: "¿Qué significa 'above the fold'?", options: ["La parte visible de la página sin hacer scroll", "La parte inferior de la página", "El encabezado de la página"], answer: "La parte visible de la página sin hacer scroll" },
+                { question: "¿Qué es una buena práctica para el rendimiento?", options: ["Cargar CSS no crítico asíncronamente", "Usar muchos @import", "Usar selectores muy específicos"], answer: "Cargar CSS no crítico asíncronamente" }
+            ]
+        }
+    ];
+
+    // --- LÓGICA DE LA APLICACIÓN ---
+    let currentLevel = 0;
+    let unlockedLevel = 1;
+    let completedLevels = [];
+    let currentLessonStep = 0;
+    let currentQuizQuestion = 0;
+    let score = 0;
+    const COURSE_ID = 'css';
+    const panels = {
+        levelSelection: document.getElementById('level-selection-panel'),
+        lesson: document.getElementById('lesson-panel'),
+        quiz: document.getElementById('quiz-panel'),
+        results: document.getElementById('results-panel')
+    };
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+    function showPanel(panelName) {
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        panels[panelName].classList.add('active');
+        lucide.createIcons();
+    }
+    function saveProgress() {
+        localStorage.setItem(`${COURSE_ID}_levelUnlocked`, unlockedLevel);
+        localStorage.setItem(`${COURSE_ID}_completedLevels`, JSON.stringify(completedLevels));
+    }
+    function loadProgress() {
+        const savedUnlocked = localStorage.getItem(`${COURSE_ID}_levelUnlocked`);
+        if (savedUnlocked) unlockedLevel = parseInt(savedUnlocked, 10);
+        const savedCompleted = localStorage.getItem(`${COURSE_ID}_completedLevels`);
+        if (savedCompleted) completedLevels = JSON.parse(savedCompleted);
+    }
+    function renderLevelSelection() {
+        const levelGrid = document.getElementById('level-grid');
+        levelGrid.innerHTML = '';
+        for (let i = 1; i <= 20; i++) {
+            const levelIndex = i - 1;
+            const node = document.createElement('div');
+            node.className = 'level-node';
+            let status = 'locked';
+            let icon = 'lock';
+            if (i < unlockedLevel || completedLevels.includes(levelIndex)) {
+                status = 'completed';
+                icon = 'check';
+            }
+            if (i === unlockedLevel && !completedLevels.includes(levelIndex)) {
+                status = 'unlocked';
+                icon = 'play';
+            }
+            node.classList.add(status);
+            node.innerHTML = `
+                <div class="level-icon-wrapper">
+                    <i data-lucide="${icon}" class="w-8 h-8"></i>
+                </div>
+                <span class="level-number">Nivel ${i}</span>`;
+            if(status !== 'locked') {
+                node.onclick = () => startLevel(levelIndex);
+            }
+            levelGrid.appendChild(node);
+        }
+        lucide.createIcons();
+    }
+    function startLevel(levelIndex) {
+        currentLevel = levelIndex;
+        currentLessonStep = 0;
+        renderLesson();
+        showPanel('lesson');
+    }
+    function renderLesson() {
+        const levelData = courseData[currentLevel];
+        const stepData = levelData.lesson[currentLessonStep];
+        document.getElementById('lesson-title').textContent = `Nivel ${currentLevel + 1}: ${stepData.title}`;
+        document.getElementById('lesson-content').innerHTML = stepData.content;
+        document.getElementById('lesson-step').textContent = `${currentLessonStep + 1} / ${levelData.lesson.length}`;
+        const progress = ((currentLessonStep + 1) / levelData.lesson.length) * 100;
+        document.getElementById('lesson-progress').style.width = `${progress}%`;
+        const prevBtn = document.getElementById('prev-btn');
+        prevBtn.disabled = currentLessonStep === 0;
+        document.getElementById('next-btn').textContent = (currentLessonStep === levelData.lesson.length - 1) ? 'Iniciar Quiz' : 'Siguiente';
+    }
+    function startQuiz() {
+        currentQuizQuestion = 0;
+        score = 0;
+        renderQuizQuestion();
+        showPanel('quiz');
+        // Bloquear chat durante el quiz
+        document.getElementById('chat-modal').classList.add('hidden');
+        document.getElementById('chat-toggle-btn').style.display = 'none';
+    }
+    function renderQuizQuestion() {
+        const levelData = courseData[currentLevel];
+        const questionData = levelData.quiz[currentQuizQuestion];
+        document.getElementById('quiz-level-title').textContent = `Quiz - Nivel ${currentLevel + 1}`;
+        document.getElementById('quiz-progress').textContent = `${currentQuizQuestion + 1}/${levelData.quiz.length}`;
+        document.getElementById('quiz-question').textContent = questionData.question;
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        // Crear letras fijas en orden a, b, c, d
+        const letters = ['a', 'b', 'c', 'd'];
+
+        // Barajar las opciones antes de asignarlas a las letras
+        const shuffledOptions = [...questionData.options].sort(() => Math.random() - 0.5);
+
+        // Crear opciones con letras fijas pero contenido aleatorio
+        letters.forEach((letter, index) => {
+            const optionButton = document.createElement('button');
+            optionButton.textContent = `${letter}) ${shuffledOptions[index]}`;
+            optionButton.className = 'quiz-option p-4 rounded-lg text-left';
+            optionButton.dataset.answer = shuffledOptions[index];
+            optionButton.onclick = () => checkAnswer(optionButton, shuffledOptions[index], questionData.answer);
+            optionsContainer.appendChild(optionButton);
+        });
+    }
+    function checkAnswer(button, selectedAnswer, correctAnswer) {
+        const options = document.querySelectorAll('.quiz-option');
+        options.forEach(opt => {
+            opt.classList.add('disabled');
+            if (opt.textContent.includes(correctAnswer)) {
+                opt.classList.add('correct');
+            } else if (opt.textContent.includes(selectedAnswer)) {
+                opt.classList.add('incorrect');
+            }
+        });
+        if (selectedAnswer === correctAnswer) score++;
+        setTimeout(() => {
+            currentQuizQuestion++;
+            if (currentQuizQuestion < courseData[currentLevel].quiz.length) {
+                renderQuizQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+    function showResults() {
+        const passed = score >= (courseData[currentLevel].quiz.length * 0.7);
+        const resultsIcon = document.getElementById('results-icon');
+        document.getElementById('results-title').textContent = passed ? '¡Felicidades!' : 'Sigue Intentando';
+        resultsIcon.setAttribute('data-lucide', passed ? 'award' : 'repeat');
+        resultsIcon.style.color = passed ? 'var(--green)' : 'var(--yellow)';
+        document.getElementById('results-score').textContent = `Tu puntuación: ${score} / ${courseData[currentLevel].quiz.length}`;
+        document.getElementById('results-message').textContent = passed 
+            ? '¡Has desbloqueado el siguiente nivel!' 
+            : `Necesitas al menos ${Math.ceil(courseData[currentLevel].quiz.length * 0.7)} respuestas correctas para pasar. ¡No te rindas!`;
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        if (passed) {
+            if (!completedLevels.includes(currentLevel)) {
+                completedLevels.push(currentLevel);
+            }
+            if (unlockedLevel <= currentLevel + 1) {
+                unlockedLevel = currentLevel + 2;
+            }
+            saveProgress();
+            nextLevelBtn.classList.remove('hidden');
+        } else {
+            nextLevelBtn.classList.add('hidden');
+        }
+        showPanel('results');
+        // Desbloquear chat después del quiz
+        document.getElementById('chat-toggle-btn').style.display = 'block';
+    }
+    document.getElementById('next-btn').addEventListener('click', () => {
+        if (currentLessonStep < courseData[currentLevel].lesson.length - 1) {
+            currentLessonStep++;
+            renderLesson();
+        } else {
+            startQuiz();
+        }
+    });
+    document.getElementById('prev-btn').addEventListener('click', () => {
+        if (currentLessonStep > 0) {
+            currentLessonStep--;
+            renderLesson();
+        }
+    });
+    document.getElementById('close-lesson-btn').addEventListener('click', () => {
+        renderLevelSelection();
+        showPanel('levelSelection');
+    });
+    document.getElementById('retry-lesson-btn').addEventListener('click', () => startLevel(currentLevel));
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+        if(currentLevel + 1 < courseData.length){
+            startLevel(currentLevel + 1);
+        } else {
+             renderLevelSelection();
+             showPanel('levelSelection');
+        }
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        renderLevelSelection();
+        showPanel('levelSelection');
+    });
+
+    // --- LÓGICA DEL CHATBOT DE LA IA ---
+
+    const apiKey = "AIzaSyBxHIS5VwYBP6lmS50EExba18FLrfklgaU"; // API Key is provided by the environment
+    const model = 'gemini-2.5-flash-preview-09-2025';
+    const chatModal = document.getElementById('chat-modal');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const chatSendBtn = document.getElementById('chat-send-btn');
+    const chatLoading = document.getElementById('chat-loading');
+
+    // System instruction que define la personalidad y las restricciones
+    const systemInstruction = `Eres un Asistente de Código amable y conciso, especializado en CSS. Tu respuesta debe tener un tono amable, ser breve y utilizar un 20% de terminología técnica apropiada (como 'propiedad', 'selector', 'flexbox', 'grid', 'pseudo-clase').
+
+REGLA CRÍTICA: Debes responder a las preguntas usando EXCLUSIVAMENTE la información que se te proporciona en el 'CONTEXTO DEL CURSO' a continuación.
+
+Si la pregunta NO tiene relación con CSS, las lecciones, los niveles, o la estructura del curso proporcionada en el contexto, debes responder amablemente que tu función se limita a ayudar con el contenido de la academia, por ejemplo: "Mi función es asistir con las lecciones de CSS. ¿Podrías preguntar algo sobre las propiedades o la estructura del curso?"
+`;
+
+    function getCourseContext() {
+        // Codifica el objeto completo del curso en una cadena JSON para dar contexto a la IA
+        return JSON.stringify(courseData, null, 2);
+    }
+
+    // Maneja la interfaz de usuario para el envío de mensajes
+    chatSendBtn.addEventListener('click', handleChatSubmit);
+
+    document.getElementById('chat-toggle-btn').addEventListener('click', () => {
+        chatModal.classList.toggle('hidden');
+        lucide.createIcons();
+    });
+
+    document.getElementById('chat-close-btn').addEventListener('click', () => {
+        chatModal.classList.add('hidden');
+    });
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !chatModal.classList.contains('hidden')) {
+            chatModal.classList.add('hidden');
+        }
+    });
+
+    function handleChatSubmit() {
+        const userQuery = chatInput.value.trim();
+        if (!userQuery) return;
+
+        // Mostrar el mensaje del usuario
+        appendMessage(userQuery, 'user');
+        chatInput.value = '';
+
+        // Desactivar entrada y mostrar carga
+        chatSendBtn.disabled = true;
+        chatInput.disabled = true;
+        chatLoading.classList.remove('hidden');
+
+        // Generar respuesta de la IA
+        generateAIResponse(userQuery);
+    }
+
+    function appendMessage(text, sender) {
+        const messageContainer = document.createElement('div');
+        messageContainer.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = `chat-message-bubble ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+
+        // Uso de innerText en lugar de innerHTML para prevenir XSS y asegurar texto plano
+        messageBubble.innerText = text;
+
+        messageContainer.appendChild(messageBubble);
+        chatMessages.appendChild(messageContainer);
+
+        // Desplazarse hacia abajo para ver el mensaje más reciente
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function callGeminiApi(prompt, retries = 0) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const courseContext = getCourseContext();
+
+        // Combina el contexto y la pregunta para la IA
+        const queryWithContext = `CONTEXTO DEL CURSO:\n---\n${courseContext}\n---\n\nPREGUNTA DEL USUARIO: ${prompt}`;
+
+        const payload = {
+            contents: [{ parts: [{ text: queryWithContext }] }],
+            systemInstruction: {
+                parts: [{ text: systemInstruction }]
+            }
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                if (response.status === 429 && retries < 3) {
+                    const delay = Math.pow(2, retries) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGeminiApi(prompt, retries + 1); // Retry with exponential backoff
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Disculpa, no pude generar una respuesta. Por favor, inténtalo de nuevo.";
+            return text;
+
+        } catch (error) {
+            console.error('Error al llamar a la API de Gemini:', error);
+            return "Lo siento, hubo un problema de conexión con el Asistente de Código. Por favor, revisa tu conexión o intenta más tarde.";
+        }
+    }
+
+    async function generateAIResponse(userQuery) {
+        const aiResponse = await callGeminiApi(userQuery);
+
+        // Restaurar UI
+        chatSendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatLoading.classList.add('hidden');
+
+        appendMessage(aiResponse, 'ai');
+    }
+
+    // --- LÓGICA DE TEMA (Día/Noche) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.querySelector('#theme-toggle i');
+
+    function updateTheme(theme) {
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        localStorage.setItem('theme', theme);
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    // Inicialización de la aplicación
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProgress();
+        renderLevelSelection();
+        showPanel('levelSelection');
+
+        // Carga el tema guardado
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        updateTheme(savedTheme);
+
+        // Inicializar iconos de lucide para el botón del chat y tema
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+    </script>
+
+    <!-- Prism.js core and languages -->
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+</body>
+</html>
+
